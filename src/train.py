@@ -24,9 +24,9 @@ from sklearn.model_selection import train_test_split
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import Pipeline
 
-from common import LABEL, TEXT, load_split, model_dir, report_dir, set_seed
+from common import LABEL, TEXT, load_split, model_dir, processed_path, report_dir, set_seed
 from metrics import compute_metrics, save_confusion_matrix, save_json, save_wordclouds
-from tracking import data_hash, flatten, git_dirty, git_sha, setup_mlflow
+from tracking import flatten, run_tags, setup_mlflow
 
 # Types skops (MLflow's default sklearn format) must be told to trust when loading the model.
 SKOPS_TRUSTED_TYPES = ["numpy.dtype", "builtins.dict"]
@@ -130,15 +130,7 @@ def run(cfg: DictConfig) -> dict[str, float]:
     setup_mlflow(cfg)
     with mlflow.start_run(run_name=f"{cfg.model.name}-{cfg.preprocess.name}"):
         mlflow.log_params(flatten(OmegaConf.to_container(cfg, resolve=True)))
-        mlflow.set_tags(
-            {
-                "git_sha": git_sha(),
-                "git_dirty": git_dirty(),
-                "data_hash": data_hash(cfg.data.raw),
-                "model": cfg.model.name,
-                "preprocess": cfg.preprocess.name,
-            }
-        )
+        mlflow.set_tags(run_tags(cfg, processed_path(cfg, "train"), processed_path(cfg, "test")))
         y_pred = TRAINERS[cfg.model.input](cfg, train, test)
         metrics = write_reports(cfg, train, test, y_pred)
         mlflow.log_metrics(metrics)

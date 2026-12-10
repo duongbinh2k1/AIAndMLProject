@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import subprocess
 import urllib.request
 from collections.abc import Mapping
@@ -25,12 +26,40 @@ def git_dirty() -> bool:
     return bool(out.stdout.strip())
 
 
+def file_md5(path: str | Path) -> str:
+    return hashlib.md5(Path(path).read_bytes()).hexdigest()
+
+
 def data_hash(path: str) -> str:
-    """md5 recorded by DVC in `<path>.dvc`, or the md5 of the file itself."""
+    """md5 recorded by DVC in `<path>.dvc`, or the md5 of the file itself.
+
+    It is the same value DVC uses to store the file, so it finds the data version back:
+    `git log -p data/raw/bbc-text.csv.dvc` shows which commit points to it.
+    """
     pointer = Path(f"{path}.dvc")
     if pointer.exists():
         return yaml.safe_load(pointer.read_text())["outs"][0]["md5"]
-    return hashlib.md5(Path(path).read_bytes()).hexdigest()
+    return file_md5(path)
+
+
+def run_tags(cfg, train_path: Path, test_path: Path) -> dict[str, str]:
+    """Tags that tie an MLflow run to the exact code, configuration and data."""
+    tags = {
+        "git_sha": git_sha(),
+        # True during `dvc exp run -S ...`: the changed values are in the logged params.
+        "git_dirty": str(git_dirty()),
+        "data_path": cfg.data.raw,
+        "data_hash": data_hash(cfg.data.raw),
+        "train_md5": file_md5(train_path),
+        "test_md5": file_md5(test_path),
+        "model": cfg.model.name,
+        "preprocess": cfg.preprocess.name,
+    }
+    if os.environ.get("DVC_EXP_NAME"):  # set by DVC inside `dvc exp run`
+        tags["dvc_exp"] = os.environ["DVC_EXP_NAME"]
+    if os.environ.get("DVC_STAGE"):
+        tags["dvc_stage"] = os.environ["DVC_STAGE"]
+    return tags
 
 
 def flatten(d: Mapping, prefix: str = "") -> dict:
