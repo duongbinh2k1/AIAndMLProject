@@ -78,7 +78,7 @@ def train_lstm(cfg: DictConfig, train: pd.DataFrame, test: pd.DataFrame) -> np.n
 
     def tensors(df):
         ids = vocab.encode(df[TEXT].tolist(), p.max_len)
-        return torch.from_numpy(ids), torch.from_numpy(df[LABEL].map(label_id).to_numpy())
+        return torch.from_numpy(ids), torch.tensor(df[LABEL].map(label_id).to_numpy())
 
     def log_epoch(epoch, train_loss, train_acc, val_loss, val_acc):
         mlflow.log_metrics(
