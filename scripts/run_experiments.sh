@@ -8,7 +8,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 reset() {
-  git restore conf data/raw/bbc-text.csv.dvc dvc.lock reports
+  git restore --source=HEAD --staged --worktree conf data/raw/bbc-text.csv.dvc dvc.lock reports
   dvc checkout -q --force  # outputs are always rebuildable
 }
 
@@ -39,7 +39,7 @@ experiment prep-raw -S conf/pipeline.yaml:preprocess=raw
 reset
 dvc exp remove data-v1 >/dev/null 2>&1 || true
 git checkout data-v1 -- data/raw/bbc-text.csv.dvc
-dvc checkout -q --force
+dvc pull -q --force data/raw/bbc-text.csv.dvc  # v1 may only be on the remote
 echo "=== data-v1"
 dvc exp run -n data-v1
 
