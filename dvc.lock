@@ -169,12 +169,12 @@ stages:
       size: 2046
     - path: src/tracking.py
       hash: md5
-      md5: caabda3ed3b5b1f05c79b9d60dfb4f18
-      size: 1992
+      md5: f7937daead7abd929e8a18c5fe549cc1
+      size: 3043
     - path: src/train.py
       hash: md5
-      md5: 92d355859c1c515e90c9bd9fedb2516d
-      size: 5996
+      md5: bcc70b159a278a448bdc4e5c04c6181a
+      size: 5800
     params:
       conf/config.yaml:
         seed: 42
@@ -225,12 +225,12 @@ stages:
       size: 2046
     - path: src/tracking.py
       hash: md5
-      md5: caabda3ed3b5b1f05c79b9d60dfb4f18
-      size: 1992
+      md5: f7937daead7abd929e8a18c5fe549cc1
+      size: 3043
     - path: src/train.py
       hash: md5
-      md5: 92d355859c1c515e90c9bd9fedb2516d
-      size: 5996
+      md5: bcc70b159a278a448bdc4e5c04c6181a
+      size: 5800
     params:
       conf/config.yaml:
         seed: 42
@@ -279,12 +279,12 @@ stages:
       size: 2046
     - path: src/tracking.py
       hash: md5
-      md5: caabda3ed3b5b1f05c79b9d60dfb4f18
-      size: 1992
+      md5: f7937daead7abd929e8a18c5fe549cc1
+      size: 3043
     - path: src/train.py
       hash: md5
-      md5: 92d355859c1c515e90c9bd9fedb2516d
-      size: 5996
+      md5: bcc70b159a278a448bdc4e5c04c6181a
+      size: 5800
     params:
       conf/config.yaml:
         seed: 42
