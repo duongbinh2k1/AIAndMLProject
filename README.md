@@ -103,8 +103,19 @@ so the pipeline never fails because of tracking. Browse it with `mlflow ui --bac
 sqlite:///mlflow.db`.
 
 Each run records its parameters, accuracy and macro F1 (plus macro precision and recall), the
-confusion matrix, word clouds per class, the predictions, the model, and the tags `git_sha`,
-`git_dirty` and `data_hash` that tie it to the exact code and data.
+confusion matrix, word clouds per class, the predictions, the model, its resolved Hydra
+config (`hydra/`), and tags that tie it to the exact code and data: `git_sha`, `git_dirty`,
+`data_hash` (the md5 DVC stores in `data/raw/bbc-text.csv.dvc`), `train_md5`, `test_md5`, and
+`dvc_exp` / `dvc_stage` when it runs inside DVC. LSTM runs also log their training curves.
+
+Going back from a run to its code and data:
+
+```bash
+python src/trace_run.py <run_id>          # or: --best logreg
+```
+
+It finds the commit whose `.dvc` file records the run's data hash and prints the commands
+that rebuild the run, with every parameter written explicitly (`docs/evidence/09`).
 
 ## Pipeline (DVC)
 
@@ -160,6 +171,9 @@ seen during training. Comparison of the two versions: `docs/evidence/05`.
 
 ## Experiments
 
+`bash scripts/run_experiments.sh` runs all the experiments of the report (about 30 minutes)
+and prints the comparison table. One experiment by hand:
+
 ```bash
 dvc exp run -S conf/model/logreg.yaml:C=8              # change one parameter
 dvc exp run -S conf/pipeline.yaml:preprocess=stem      # change the preprocessing
@@ -175,13 +189,16 @@ pytest
 ruff check src tests
 ```
 
-## Results so far (seed 42, 25% stratified test set, preprocess=lemma)
+## Results (committed configuration, data v2)
 
-| Model               | data-v1 acc. | data-v2 acc. | data-v2 macro F1 | Reference |
-| ------------------- | ------------ | ------------ | ---------------- | --------- |
-| Logistic Regression | 97.13%       | 97.74%       | 97.71%           | 96.58%    |
-| Multinomial NB      | 96.23%       | 94.74%       | 94.41%           | 94.97%    |
-| BiLSTM              | 94.97%       | 94.92%       | 94.62%           | 99.22%    |
+| Model               | Accuracy | Macro F1 | Reference |
+| ------------------- | -------- | -------- | --------- |
+| Logistic Regression | 97.93%   | 97.85%   | 96.58%    |
+| Multinomial NB      | 97.93%   | 97.82%   | 94.97%    |
+| BiLSTM              | 95.68%   | 95.46%   | 99.22%    |
+
+Experiments, comparison of preprocessing and data versions, error analysis and limits:
+[docs/results.md](docs/results.md).
 
 The legacy LSTM used the test set for early stopping, which inflates its score. Here early
 stopping uses 10% of the training set, and the test set is only used once, at the end.
