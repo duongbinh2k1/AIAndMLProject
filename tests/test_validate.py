@@ -23,3 +23,10 @@ def test_duplicates_are_reported_not_rejected():
     df = pd.DataFrame({"text": ["same", "same"], "label": ["sport", "sport"]})
     report = validate(df, LABELS)
     assert report["valid"] and report["duplicated_texts"] == 1
+
+
+def test_deduplicate_keeps_first_occurrence():
+    from deduplicate import deduplicate
+
+    df = pd.DataFrame({"text": ["a", "b", "a"], "category": ["sport", "tech", "sport"]})
+    assert deduplicate(df, "text")["text"].tolist() == ["a", "b"]
