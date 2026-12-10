@@ -1,4 +1,4 @@
 name: logreg
 input: tfidf
-C: 2.0
+C: 8.0  # best of 0.5, 2, 8, 32 (8 and 32 tie)
 max_iter: 1000
