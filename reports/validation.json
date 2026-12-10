@@ -1,12 +1,12 @@
 {
-  "rows": 2225,
-  "duplicated_texts": 99,
+  "rows": 2126,
+  "duplicated_texts": 0,
   "class_counts": {
-    "business": 510,
-    "entertainment": 386,
-    "politics": 417,
-    "sport": 511,
-    "tech": 401
+    "business": 503,
+    "entertainment": 369,
+    "politics": 403,
+    "sport": 504,
+    "tech": 347
   },
   "valid": true,
   "failures": []

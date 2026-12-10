@@ -5,8 +5,8 @@ stages:
     deps:
     - path: data/raw/bbc-text.csv
       hash: md5
-      md5: f9fbdf2d83a17f0e09ddc33c56816ed1
-      size: 5057493
+      md5: ebef0b9ab8d41ef44a02487cb5d82418
+      size: 4832193
     - path: src/common.py
       hash: md5
       md5: 482db5e8b63704b716eb076269449bfc
@@ -30,8 +30,8 @@ stages:
     outs:
     - path: reports/validation.json
       hash: md5
-      md5: 631aaefd1d7819226ea2aed37a378095
-      size: 207
+      md5: d4823e7831f3914b4b0b4718a3f05fd0
+      size: 206
   prepare:
     cmd: python src/prepare.py preprocess=lemma
     deps:
@@ -41,12 +41,12 @@ stages:
       size: 605
     - path: data/raw/bbc-text.csv
       hash: md5
-      md5: f9fbdf2d83a17f0e09ddc33c56816ed1
-      size: 5057493
+      md5: ebef0b9ab8d41ef44a02487cb5d82418
+      size: 4832193
     - path: reports/validation.json
       hash: md5
-      md5: 631aaefd1d7819226ea2aed37a378095
-      size: 207
+      md5: d4823e7831f3914b4b0b4718a3f05fd0
+      size: 206
     - path: src/common.py
       hash: md5
       md5: 482db5e8b63704b716eb076269449bfc
@@ -121,16 +121,16 @@ stages:
     outs:
     - path: data/processed
       hash: md5
-      md5: b6de59e785d51f4649f3cb9d4ce10a3f.dir
-      size: 3495396
+      md5: 1365d2dba519caca9d72fe39ed20bca9.dir
+      size: 3338541
       nfiles: 2
   features:
     cmd: python src/features.py preprocess=lemma
     deps:
     - path: data/processed
       hash: md5
-      md5: b6de59e785d51f4649f3cb9d4ce10a3f.dir
-      size: 3495396
+      md5: 1365d2dba519caca9d72fe39ed20bca9.dir
+      size: 3338541
       nfiles: 2
     - path: src/features.py
       hash: md5
@@ -147,21 +147,21 @@ stages:
     outs:
     - path: data/features
       hash: md5
-      md5: 47431fe961dc218184ce16e8d161f352.dir
-      size: 12327631
+      md5: eaaa5c005462ef6c3eb1ab30484af167.dir
+      size: 12094634
       nfiles: 3
   train@logreg:
     cmd: python src/train.py model=logreg preprocess=lemma
     deps:
     - path: data/features
       hash: md5
-      md5: 47431fe961dc218184ce16e8d161f352.dir
-      size: 12327631
+      md5: eaaa5c005462ef6c3eb1ab30484af167.dir
+      size: 12094634
       nfiles: 3
     - path: data/processed
       hash: md5
-      md5: b6de59e785d51f4649f3cb9d4ce10a3f.dir
-      size: 3495396
+      md5: 1365d2dba519caca9d72fe39ed20bca9.dir
+      size: 3338541
       nfiles: 2
     - path: src/metrics.py
       hash: md5
@@ -186,38 +186,38 @@ stages:
     outs:
     - path: models/logreg
       hash: md5
-      md5: a4820a7e6895e04fa15a4cd44021c3dd.dir
-      size: 18900756
+      md5: 6451cb7e4a58f48c157a44794b0d63a3.dir
+      size: 18889540
       nfiles: 1
     - path: reports/logreg/confusion_matrix.png
       hash: md5
-      md5: b4b32d15ca48ef049db38953c8871c49
-      size: 32213
+      md5: 6db74acf16383778ef2c469f48f1ff8d
+      size: 32214
     - path: reports/logreg/metrics.json
       hash: md5
-      md5: 9cf2a705fc4fe4fa995b60d1c4dfa8a2
-      size: 148
+      md5: 944e8e7310afb57f30ddf36932b69ca7
+      size: 149
     - path: reports/logreg/predictions.csv
       hash: md5
-      md5: f8409eff890d6522c26d4a11fa8ae372
-      size: 887651
+      md5: 15b132b44208b4ccb94a98b957389e5f
+      size: 822135
     - path: reports/logreg/wordclouds
       hash: md5
-      md5: 19fc57773186753f7c81725c33e65d42.dir
-      size: 964943
+      md5: 21fe00df23324cd315ac5e6fac1be064.dir
+      size: 969682
       nfiles: 5
   train@naive_bayes:
     cmd: python src/train.py model=naive_bayes preprocess=lemma
     deps:
     - path: data/features
       hash: md5
-      md5: 47431fe961dc218184ce16e8d161f352.dir
-      size: 12327631
+      md5: eaaa5c005462ef6c3eb1ab30484af167.dir
+      size: 12094634
       nfiles: 3
     - path: data/processed
       hash: md5
-      md5: b6de59e785d51f4649f3cb9d4ce10a3f.dir
-      size: 3495396
+      md5: 1365d2dba519caca9d72fe39ed20bca9.dir
+      size: 3338541
       nfiles: 2
     - path: src/metrics.py
       hash: md5
@@ -241,33 +241,33 @@ stages:
     outs:
     - path: models/naive_bayes
       hash: md5
-      md5: b9e6260c8c4033ed9d06f5118f441c60.dir
-      size: 29978041
+      md5: 069eae42ae4fdef70ee060c3a4f68eeb.dir
+      size: 29962329
       nfiles: 1
     - path: reports/naive_bayes/confusion_matrix.png
       hash: md5
-      md5: 1a8d21c69ef520e51fde6b53d0f4b20e
-      size: 33098
+      md5: d40670f7c0a36f041cd0bcbd940eb5c5
+      size: 33362
     - path: reports/naive_bayes/metrics.json
       hash: md5
-      md5: 935a67446f261bfe4b6a395aea969bb3
+      md5: 609dbd2df476f1e6d0a9e058aaf6f353
       size: 150
     - path: reports/naive_bayes/predictions.csv
       hash: md5
-      md5: 913dab26c4d8b3667e31e8c6d60c1b3f
-      size: 887610
+      md5: 980af0aace1233f5b3671d69edb96f3b
+      size: 822132
     - path: reports/naive_bayes/wordclouds
       hash: md5
-      md5: 19fc57773186753f7c81725c33e65d42.dir
-      size: 964943
+      md5: 21fe00df23324cd315ac5e6fac1be064.dir
+      size: 969682
       nfiles: 5
   train@lstm:
     cmd: python src/train.py model=lstm preprocess=lemma
     deps:
     - path: data/processed
       hash: md5
-      md5: b6de59e785d51f4649f3cb9d4ce10a3f.dir
-      size: 3495396
+      md5: 1365d2dba519caca9d72fe39ed20bca9.dir
+      size: 3338541
       nfiles: 2
     - path: src/lstm_model.py
       hash: md5
@@ -308,53 +308,53 @@ stages:
     outs:
     - path: models/lstm
       hash: md5
-      md5: 305e98fded5dbdea1b5880b3b70b31d5.dir
-      size: 9068594
+      md5: fd6ddb01ffb7723375f0e2b86f5d71ab.dir
+      size: 9068540
       nfiles: 3
     - path: reports/lstm/confusion_matrix.png
       hash: md5
-      md5: c30ac9bacc264ca37ccd2a358e78e859
-      size: 31399
+      md5: 96e2b8aab6e62e412db139d9e1d4847d
+      size: 31137
     - path: reports/lstm/metrics.json
       hash: md5
-      md5: e35d52806f3fb22f3ca750a716ce95e8
+      md5: 72656687f1a4e776f8aad754dd6f4f2f
       size: 150
     - path: reports/lstm/predictions.csv
       hash: md5
-      md5: 0eb83ca8137e61da0170eedc1d11707c
-      size: 887596
+      md5: b05dfbd335a5962ad2a006c7b0bc815d
+      size: 822207
     - path: reports/lstm/wordclouds
       hash: md5
-      md5: 19fc57773186753f7c81725c33e65d42.dir
-      size: 964943
+      md5: 21fe00df23324cd315ac5e6fac1be064.dir
+      size: 969682
       nfiles: 5
   evaluate:
     cmd: python src/evaluate.py
     deps:
     - path: reports/logreg/metrics.json
       hash: md5
-      md5: 9cf2a705fc4fe4fa995b60d1c4dfa8a2
-      size: 148
+      md5: 944e8e7310afb57f30ddf36932b69ca7
+      size: 149
     - path: reports/logreg/predictions.csv
       hash: md5
-      md5: f8409eff890d6522c26d4a11fa8ae372
-      size: 887651
+      md5: 15b132b44208b4ccb94a98b957389e5f
+      size: 822135
     - path: reports/lstm/metrics.json
       hash: md5
-      md5: e35d52806f3fb22f3ca750a716ce95e8
+      md5: 72656687f1a4e776f8aad754dd6f4f2f
       size: 150
     - path: reports/lstm/predictions.csv
       hash: md5
-      md5: 0eb83ca8137e61da0170eedc1d11707c
-      size: 887596
+      md5: b05dfbd335a5962ad2a006c7b0bc815d
+      size: 822207
     - path: reports/naive_bayes/metrics.json
       hash: md5
-      md5: 935a67446f261bfe4b6a395aea969bb3
+      md5: 609dbd2df476f1e6d0a9e058aaf6f353
       size: 150
     - path: reports/naive_bayes/predictions.csv
       hash: md5
-      md5: 913dab26c4d8b3667e31e8c6d60c1b3f
-      size: 887610
+      md5: 980af0aace1233f5b3671d69edb96f3b
+      size: 822132
     - path: src/evaluate.py
       hash: md5
       md5: 06b92018748af2c97192ac902d0218b8
@@ -369,17 +369,17 @@ stages:
     outs:
     - path: reports/comparison.png
       hash: md5
-      md5: 18159c770cf994fdcd94a2d9a7592726
-      size: 21008
+      md5: d56b38ce8d84c7e75d03c465d5f2e525
+      size: 21018
     - path: reports/error_pairs.csv
       hash: md5
-      md5: 5f2d5e82bdd381da33739b677aa5a162
-      size: 800
+      md5: 89d5bd1c613d288cd28d5a95ddc54550
+      size: 759
     - path: reports/errors.csv
       hash: md5
-      md5: e7a149c30bad8ae661e6bdb17fa831de
-      size: 126430
+      md5: 9b7aa8937e4539130ec0c4bf2020a867
+      size: 120480
     - path: reports/metrics.json
       hash: md5
-      md5: 9a141d6403667c173be206a0f7920a99
-      size: 379
+      md5: b80f6cc5c863d81f697acf5af31d0e5a
+      size: 381

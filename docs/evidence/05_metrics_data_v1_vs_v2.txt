@@ -1,0 +1,14 @@
+$ dvc metrics diff baseline   # data-v1 (2225 rows) vs data-v2 (2126 rows, duplicates removed)
+Path                  Metric                       baseline    workspace    Change
+reports/metrics.json  logreg.accuracy              0.9713      0.9774       0.0061
+reports/metrics.json  logreg.f1_macro              0.9706      0.9771       0.0065
+reports/metrics.json  logreg.precision_macro       0.9714      0.9788       0.0074
+reports/metrics.json  logreg.recall_macro          0.9701      0.9757       0.0056
+reports/metrics.json  lstm.accuracy                0.9497      0.9492       -0.0005
+reports/metrics.json  lstm.f1_macro                0.9477      0.9462       -0.0015
+reports/metrics.json  lstm.precision_macro         0.95        0.9478       -0.0022
+reports/metrics.json  lstm.recall_macro            0.9474      0.9458       -0.0016
+reports/metrics.json  naive_bayes.accuracy         0.9623      0.9474       -0.0149
+reports/metrics.json  naive_bayes.f1_macro         0.9604      0.9441       -0.0163
+reports/metrics.json  naive_bayes.precision_macro  0.9651      0.9558       -0.0093
+reports/metrics.json  naive_bayes.recall_macro     0.9585      0.9381       -0.0204
