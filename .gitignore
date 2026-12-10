@@ -6,12 +6,13 @@ __pycache__/
 *.egg-info/
 .venv/
 
-# Data, features and models: versioned by DVC, never by Git
+# Data, features, models and plots are versioned by DVC, never by Git.
+# DVC writes the exact entries into the .gitignore next to each output; metrics files
+# (cache: false) are small and stay in Git.
 /data/raw/*.csv
 /data/processed/
 /data/features/
 /models/
-/reports/
 
 # Run outputs
 /outputs/
@@ -20,9 +21,8 @@ __pycache__/
 /mlflow.db
 /.mlflow/
 
-# Local caches and the local DVC remote
+# Local caches (NLTK data)
 /.cache/
-/dvc-storage/
 
 # OS / editors
 .DS_Store
