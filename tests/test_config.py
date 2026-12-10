@@ -24,3 +24,10 @@ def test_command_line_override(make_cfg):
 def test_quoted_stopwords_stay_strings(make_cfg):
     # An unquoted `no` in YAML would become the boolean False.
     assert "no" in make_cfg().preprocess.keep_stopwords
+
+
+def test_pipeline_models_match_evaluate_models(make_cfg):
+    from omegaconf import OmegaConf
+
+    pipeline = OmegaConf.load("conf/pipeline.yaml")
+    assert list(pipeline.models) == list(make_cfg().evaluate.models)

@@ -1,0 +1,113 @@
+# Pipeline: validate -> prepare -> features -> train@<model> -> evaluate
+#
+# How Hydra and DVC are connected:
+# - every stage is a Hydra app; its parameters come from conf/ only.
+# - each stage lists, under `params`, the exact config keys or files it reads, so that a change
+#   in conf/ reruns only the stages that depend on it (DVC hashes these values in dvc.lock).
+# - pipeline-level choices (preprocessing, list of models) live in conf/pipeline.yaml and are
+#   passed to the Hydra apps as overrides on the command line.
+vars:
+  - conf/pipeline.yaml
+
+stages:
+  validate:
+    cmd: python src/validate.py
+    deps:
+      - src/validate.py
+      - src/common.py
+      - data/raw/bbc-text.csv
+    params:
+      - conf/config.yaml:
+          - data
+    outs:
+      - reports/validation.json:
+          cache: false
+
+  prepare:
+    cmd: python src/prepare.py preprocess=${preprocess}
+    deps:
+      - src/prepare.py
+      - src/common.py
+      - src/text_cleaning.py
+      - data/raw/bbc-text.csv
+      - reports/validation.json  # runs only after a successful validation
+      - conf/preprocess/lemma.yaml  # stem.yaml and raw.yaml inherit from it
+    params:
+      - conf/config.yaml:
+          - seed
+          - data
+          - split
+      - conf/preprocess/${preprocess}.yaml:
+    outs:
+      - data/processed
+
+  features:
+    cmd: python src/features.py preprocess=${preprocess}
+    deps:
+      - src/features.py
+      - data/processed
+    params:
+      - conf/features/tfidf.yaml:
+    outs:
+      - data/features
+
+  train:
+    foreach: ${models}
+    do:
+      cmd: python src/train.py model=${key} preprocess=${preprocess}
+      deps:
+        - src/train.py
+        - src/metrics.py
+        - src/tracking.py
+        - data/processed
+        - ${item.extra_dep}
+      params:
+        - conf/config.yaml:
+            - seed
+        - conf/model/${key}.yaml:
+      outs:
+        - models/${key}
+        - reports/${key}/predictions.csv
+        - reports/${key}/wordclouds
+      metrics:
+        - reports/${key}/metrics.json:
+            cache: false
+      plots:
+        - reports/${key}/confusion_matrix.png
+
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+      - src/evaluate.py
+      - reports/logreg/metrics.json
+      - reports/logreg/predictions.csv
+      - reports/naive_bayes/metrics.json
+      - reports/naive_bayes/predictions.csv
+      - reports/lstm/metrics.json
+      - reports/lstm/predictions.csv
+    params:
+      - conf/config.yaml:
+          - evaluate
+    outs:
+      - reports/errors.csv
+      - reports/error_pairs.csv
+    metrics:
+      - reports/metrics.json:
+          cache: false
+    plots:
+      - reports/comparison.png
+
+# Interactive confusion matrices for `dvc plots show` / `dvc plots diff`.
+plots:
+  - reports/logreg/predictions.csv:
+      template: confusion
+      x: label
+      y: pred
+  - reports/naive_bayes/predictions.csv:
+      template: confusion
+      x: label
+      y: pred
+  - reports/lstm/predictions.csv:
+      template: confusion
+      x: label
+      y: pred

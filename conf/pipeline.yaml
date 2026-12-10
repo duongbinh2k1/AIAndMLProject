@@ -1,0 +1,14 @@
+# Choices made at the pipeline level, read by dvc.yaml (`vars`).
+# Change them here or per experiment: dvc exp run -S conf/pipeline.yaml:preprocess=stem
+preprocess: lemma  # lemma | stem | raw  -> conf/preprocess/<name>.yaml
+
+# One `train` stage per model (foreach). `extra_dep` is what the model reads besides the
+# processed text: the TF-IDF matrices, or the LSTM code. Keep the keys in sync with
+# `evaluate.models` in config.yaml (a test checks it).
+models:
+  logreg:
+    extra_dep: data/features
+  naive_bayes:
+    extra_dep: data/features
+  lstm:
+    extra_dep: src/lstm_model.py
