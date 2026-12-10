@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.venv/
+
+# Data, features and models: versioned by DVC, never by Git
+/data/raw/*.csv
+/data/processed/
+/data/features/
+/models/
+/reports/
+
+# Run outputs
+/outputs/
+/multirun/
+/mlruns/
+/mlflow.db
+/.mlflow/
+
+# Local caches and the local DVC remote
+/.cache/
+/dvc-storage/
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
