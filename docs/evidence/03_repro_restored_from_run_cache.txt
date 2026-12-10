@@ -1,0 +1,17 @@
+$ git checkout conf/model/naive_bayes.yaml   # back to alpha 1.0
+$ dvc repro
+'data/raw/bbc-text.csv.dvc' didn't change, skipping
+Stage 'validate' didn't change, skipping
+Stage 'prepare' didn't change, skipping
+Stage 'features' didn't change, skipping
+Stage 'train@logreg' didn't change, skipping
+Stage 'train@naive_bayes' is cached - skipping run, checking out outputs
+Updating lock file 'dvc.lock'
+Stage 'train@lstm' didn't change, skipping
+Stage 'evaluate' is cached - skipping run, checking out outputs
+Updating lock file 'dvc.lock'
+To track the changes with git, run:
+	git add dvc.lock
+To enable auto staging, run:
+	dvc config core.autostage true
+Use `dvc push` to send your updates to remote storage.

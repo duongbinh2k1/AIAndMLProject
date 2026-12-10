@@ -1,0 +1,30 @@
+# data/raw/bbc-text.csv broken on purpose: row 0 label "weather", row 1 empty text
+$ dvc repro
+Verifying data sources in stage: 'data/raw/bbc-text.csv.dvc'
+Running stage 'validate':
+> python src/validate.py
+validate: 2 failure(s), see reports/validation.json
+ERROR: failed to reproduce 'validate': failed to run: python src/validate.py, exited with 1
+exit code: 255
+
+$ cat reports/validation.json (failures)
+{
+  "valid": false,
+  "failures": [
+    {
+      "column": "text",
+      "check": "text is empty",
+      "index": "1",
+      "failure_case": "   "
+    },
+    {
+      "column": "label",
+      "check": "isin(['business', 'entertainment', 'politics', 'sport', 'tech'])",
+      "index": "0",
+      "failure_case": "weather"
+    }
+  ]
+}
+
+# Note: `dvc repro` first re-hashed the modified source and rewrote data/raw/bbc-text.csv.dvc.
+# Restore with: git checkout data/raw/bbc-text.csv.dvc && dvc checkout --force
