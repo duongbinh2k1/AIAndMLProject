@@ -1,0 +1,17 @@
+[project]
+name = "bbc-mlops"
+version = "0.1.0"
+description = "MLOps chain for BBC news topic classification"
+requires-python = ">=3.11,<3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
