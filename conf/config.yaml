@@ -1,0 +1,36 @@
+# Main Hydra config. Every stage of the pipeline reads it.
+# Pick a group option on the command line, e.g. `model=naive_bayes preprocess=stem`.
+defaults:
+  - preprocess: lemma
+  - features: tfidf
+  - model: logreg
+  - _self_
+
+seed: 42
+
+data:
+  raw: data/raw/bbc-text.csv
+  text_col: text
+  label_col: category
+  labels: [business, entertainment, politics, sport, tech]
+
+split:
+  test_size: 0.25
+  stratify: true
+
+paths:
+  processed_dir: data/processed
+  features_dir: data/features
+  models_dir: models
+  reports_dir: reports
+  nltk_data: .cache/nltk_data
+
+mlflow:
+  # The server URI can be overridden per machine with MLFLOW_TRACKING_URI.
+  tracking_uri: ${oc.env:MLFLOW_TRACKING_URI,http://127.0.0.1:5001}
+  # Used when the server is not reachable, so the pipeline still runs.
+  fallback_uri: sqlite:///mlflow.db
+  experiment_name: bbc-classification
+
+evaluate:
+  models: [logreg, naive_bayes, lstm]

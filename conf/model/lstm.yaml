@@ -1,0 +1,22 @@
+# Bidirectional LSTM from Main_DL.py, rewritten in PyTorch.
+# Defaults are smaller than the legacy model (max_len 768, emb 256, hidden 300) so that a
+# CPU run takes minutes, not an hour. The legacy size is still available, e.g.
+#   python src/train.py model=lstm model.max_len=768 model.emb_dim=256 model.hidden=300
+name: lstm
+input: sequence
+vocab_size: 15000
+max_len: 400  # longer texts are cut; ~93% of cleaned articles are shorter
+emb_dim: 128
+hidden: 128
+spatial_dropout: 0.8
+dropout: 0.5
+dense: 64
+epochs: 25
+batch_size: 50
+lr: 0.001
+patience: 10
+# Part of the training set held out for early stopping (the legacy script used the test set).
+val_size: 0.1
+# cpu by default: reproducible, and MPS in this torch build crashes on macOS 14.
+device: cpu  # cpu | mps | cuda | auto
+threads: 4  # more CPU threads made training slower in our benchmark

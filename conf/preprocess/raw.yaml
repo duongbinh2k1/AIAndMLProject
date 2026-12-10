@@ -1,0 +1,9 @@
+# Minimal cleaning: lowercase and letters only, no stop word removal, no normalization.
+defaults:
+  - lemma
+  - _self_
+
+name: raw
+remove_stopwords: false
+min_token_len: 1
+normalizer: none

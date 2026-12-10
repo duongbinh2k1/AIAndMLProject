@@ -1,0 +1,13 @@
+# Cleaning used by Main_ML.py: letters only, stop words removed, WordNet lemmas.
+name: lemma
+lowercase: true
+remove_links: true
+letters_only: true
+remove_stopwords: true
+# English stop words that carry meaning (negations, pronouns) and are kept.
+keep_stopwords: [my, "haven't", "aren't", can, "no", why, through, herself, she, he, himself,
+  you, "you're", myself, not, here, some, do, does, did, will, "don't", "doesn't", "didn't",
+  "won't", should, "should've", "couldn't", "mightn't", "mustn't", "shouldn't", "hadn't",
+  "wasn't", "wouldn't"]
+min_token_len: 2
+normalizer: lemma  # lemma | stem | none

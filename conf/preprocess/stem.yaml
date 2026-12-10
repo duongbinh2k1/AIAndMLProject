@@ -1,0 +1,7 @@
+# Cleaning used by Main_DL.py: same rules, Snowball stems instead of lemmas.
+defaults:
+  - lemma
+  - _self_
+
+name: stem
+normalizer: stem
