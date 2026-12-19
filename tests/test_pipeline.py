@@ -8,6 +8,7 @@ import pytest
 import evaluate
 import features
 import prepare
+import quality_gate
 import train
 
 LABELS = ["business", "entertainment", "politics", "sport", "tech"]
@@ -27,6 +28,9 @@ def cfg(make_cfg, tmp_path):
         "mlflow.tracking_uri=http://127.0.0.1:9",  # unreachable on purpose: tests the fallback
         f"mlflow.fallback_uri=sqlite:///{tmp_path}/mlflow.db",
         "evaluate.models=[logreg,naive_bayes]",
+        "selection.cv_folds=3",
+        "selection.n_jobs=1",
+        "quality_gate.min_accuracy=0.0",  # 100 articles: the real threshold is not the point
     )
 
 
@@ -37,9 +41,18 @@ def test_pipeline_runs_end_to_end(cfg, make_cfg, tmp_path):
         cfg.model = make_cfg(f"model={model}").model
         metrics = train.run(cfg)
         assert 0.0 <= metrics["accuracy"] <= 1.0
+        assert 0.0 <= metrics["cv_accuracy"] <= 1.0  # selection score from the train set
         assert (tmp_path / "models" / model / "model.joblib").exists()
 
     evaluate.main.__wrapped__(cfg)
     summary = json.loads((tmp_path / "reports" / "metrics.json").read_text())
     assert set(summary) == {"logreg", "naive_bayes"}
+    plots = tmp_path / "reports" / "plots"
+    assert (plots / "confusion_logreg.png").exists()
+    assert len(list((plots / "wordclouds").glob("*.png"))) == 5
+
+    quality_gate.main.__wrapped__(cfg)
+    gate = json.loads((tmp_path / "reports" / "quality_gate.json").read_text())
+    assert gate["passed"] is True
+
     assert (tmp_path / "mlflow.db").exists()  # the fallback store was used

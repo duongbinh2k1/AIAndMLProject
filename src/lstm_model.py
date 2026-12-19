@@ -120,11 +120,16 @@ def _run_epoch(model, data, batch_size, device, loss_fn, optimizer=None, generat
 
 
 def fit(model, train_data, val_data, p, device, seed: int, on_epoch=None):
-    """Adam + early stopping on val accuracy + ReduceLROnPlateau on val loss (as in Keras)."""
+    """Adam + early stopping on val accuracy + ReduceLROnPlateau on val loss (as in Keras).
+
+    Returns the model with its best weights and the best validation accuracy.
+    """
     model.to(device)
     loss_fn = nn.CrossEntropyLoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=p.lr)
-    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, factor=0.1, patience=5)
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+        optimizer, factor=p.lr_factor, patience=p.lr_patience
+    )
     generator = torch.Generator().manual_seed(seed)
     best_acc, best_state, stale = -1.0, None, 0
 
@@ -143,7 +148,7 @@ def fit(model, train_data, val_data, p, device, seed: int, on_epoch=None):
             if stale >= p.patience:
                 break
     model.load_state_dict(best_state)
-    return model
+    return model, best_acc
 
 
 def predict(model, x, batch_size: int, device) -> np.ndarray:

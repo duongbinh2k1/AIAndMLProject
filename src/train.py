@@ -1,4 +1,9 @@
-"""Stage `train`: fit one model, evaluate it on the test set, log the run to MLflow.
+"""Stage `train`: fit one model, score it, log the run to MLflow.
+
+Two kinds of scores are kept apart:
+- selection scores, computed on the training set only (cross-validation for the TF-IDF
+  models, the held-out validation split for the LSTM). Hyperparameters are chosen on them.
+- test scores, on the test set, reported for the chosen configuration.
 
 Usage:
     python src/train.py model=logreg model.C=2
@@ -8,6 +13,7 @@ Usage:
 from __future__ import annotations
 
 import json
+import tempfile
 from pathlib import Path
 
 import hydra
@@ -20,11 +26,12 @@ from hydra.core.hydra_config import HydraConfig
 from mlflow.models import infer_signature
 from omegaconf import DictConfig, OmegaConf
 from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import StratifiedKFold, cross_validate, train_test_split
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import Pipeline
 
 from common import LABEL, TEXT, load_split, model_dir, processed_path, report_dir, set_seed
+from features import build_vectorizer
 from metrics import compute_metrics, save_confusion_matrix, save_json, save_wordclouds
 from tracking import flatten, run_tags, setup_mlflow
 
@@ -40,7 +47,30 @@ def build_classifier(p, seed: int):
     raise ValueError(f"No TF-IDF classifier named {p.name!r}")
 
 
-def train_tfidf(cfg: DictConfig, train: pd.DataFrame, test: pd.DataFrame) -> np.ndarray:
+def cross_validation(cfg: DictConfig, train: pd.DataFrame) -> dict[str, float]:
+    """k-fold CV on the training texts. The TF-IDF is refitted inside each fold, so the
+    held-out fold never influences the vocabulary or the IDF weights."""
+    pipeline = Pipeline(
+        [("tfidf", build_vectorizer(cfg.features)), ("clf", build_classifier(cfg.model, cfg.seed))]
+    )
+    folds = StratifiedKFold(cfg.selection.cv_folds, shuffle=True, random_state=cfg.seed)
+    scores = cross_validate(
+        pipeline,
+        train[TEXT],
+        train[LABEL],
+        cv=folds,
+        scoring=["accuracy", "f1_macro"],
+        n_jobs=cfg.selection.n_jobs,
+    )
+    return {
+        "cv_accuracy": float(scores["test_accuracy"].mean()),
+        "cv_accuracy_std": float(scores["test_accuracy"].std()),
+        "cv_f1_macro": float(scores["test_f1_macro"].mean()),
+    }
+
+
+def train_tfidf(cfg: DictConfig, train: pd.DataFrame, test: pd.DataFrame):
+    selection = cross_validation(cfg, train)
     feat = Path(cfg.paths.features_dir)
     vectorizer = joblib.load(feat / "tfidf.joblib")
     x_train, x_test = sp.load_npz(feat / "x_train.npz"), sp.load_npz(feat / "x_test.npz")
@@ -61,10 +91,10 @@ def train_tfidf(cfg: DictConfig, train: pd.DataFrame, test: pd.DataFrame) -> np.
         signature=infer_signature(texts, pipeline.predict(texts)),
         skops_trusted_types=SKOPS_TRUSTED_TYPES,
     )
-    return y_pred
+    return y_pred, selection
 
 
-def train_lstm(cfg: DictConfig, train: pd.DataFrame, test: pd.DataFrame) -> np.ndarray:
+def train_lstm(cfg: DictConfig, train: pd.DataFrame, test: pd.DataFrame):
     import torch
 
     from lstm_model import BiLSTMClassifier, Vocabulary, fit, pick_device, predict
@@ -96,7 +126,7 @@ def train_lstm(cfg: DictConfig, train: pd.DataFrame, test: pd.DataFrame) -> np.n
     device = pick_device(p.device)
     mlflow.set_tag("device", str(device))
     model = BiLSTMClassifier(p, len(labels))
-    model = fit(model, tensors(fit_df), tensors(val_df), p, device, cfg.seed, log_epoch)
+    model, val_acc = fit(model, tensors(fit_df), tensors(val_df), p, device, cfg.seed, log_epoch)
     y_pred = np.array(labels)[predict(model, tensors(test)[0], p.batch_size, device)]
 
     out = model_dir(cfg)
@@ -105,23 +135,29 @@ def train_lstm(cfg: DictConfig, train: pd.DataFrame, test: pd.DataFrame) -> np.n
     (out / "vocab.json").write_text(json.dumps(vocab.index))
     (out / "labels.json").write_text(json.dumps(labels))
     mlflow.log_artifacts(str(out), "model")
-    return y_pred
+    return y_pred, {"val_accuracy": float(val_acc)}
 
 
 TRAINERS = {"tfidf": train_tfidf, "sequence": train_lstm}
 
 
-def write_reports(cfg, train, test, y_pred) -> dict[str, float]:
-    metrics = compute_metrics(test[LABEL], y_pred)
+def write_reports(cfg, test, y_pred, selection: dict[str, float]) -> dict[str, float]:
+    """Pipeline outputs: metrics and predictions (the plots are drawn by `evaluate`)."""
+    metrics = {**selection, **compute_metrics(test[LABEL], y_pred)}
     rep = report_dir(cfg, cfg.model.name)
     save_json(metrics, rep / "metrics.json")
-    title = f"{cfg.model.name} ({cfg.preprocess.name})"
-    save_confusion_matrix(
-        test[LABEL], y_pred, list(cfg.data.labels), rep / "confusion_matrix.png", title
-    )
     test.assign(pred=y_pred).to_csv(rep / "predictions.csv", index=False)
-    save_wordclouds(train, TEXT, LABEL, rep / "wordclouds", cfg.seed)
     return metrics
+
+
+def log_plots(cfg, train, test, y_pred) -> None:
+    """Confusion matrix and word clouds of this run, logged to MLflow only."""
+    with tempfile.TemporaryDirectory() as tmp:
+        title = f"{cfg.model.name} ({cfg.preprocess.name})"
+        cm = Path(tmp) / "confusion_matrix.png"
+        save_confusion_matrix(test[LABEL], y_pred, list(cfg.data.labels), cm, title)
+        save_wordclouds(train, TEXT, LABEL, Path(tmp) / "wordclouds", cfg.seed)
+        mlflow.log_artifacts(tmp, "plots")
 
 
 def run(cfg: DictConfig) -> dict[str, float]:
@@ -131,10 +167,11 @@ def run(cfg: DictConfig) -> dict[str, float]:
     with mlflow.start_run(run_name=f"{cfg.model.name}-{cfg.preprocess.name}"):
         mlflow.log_params(flatten(OmegaConf.to_container(cfg, resolve=True)))
         mlflow.set_tags(run_tags(cfg, processed_path(cfg, "train"), processed_path(cfg, "test")))
-        y_pred = TRAINERS[cfg.model.input](cfg, train, test)
-        metrics = write_reports(cfg, train, test, y_pred)
+        y_pred, selection = TRAINERS[cfg.model.input](cfg, train, test)
+        metrics = write_reports(cfg, test, y_pred, selection)
         mlflow.log_metrics(metrics)
         mlflow.log_artifacts(str(report_dir(cfg, cfg.model.name)), "reports")
+        log_plots(cfg, train, test, y_pred)
         if HydraConfig.initialized():  # False when called from tests via the compose API
             # The resolved Hydra config of this run, kept next to its results.
             hydra_dir = Path(HydraConfig.get().runtime.output_dir) / ".hydra"

@@ -14,7 +14,10 @@ dense: 64
 epochs: 25
 batch_size: 50
 lr: 0.001
-patience: 10
+patience: 10  # early stopping, in epochs without a better val accuracy
+# ReduceLROnPlateau on the validation loss (the values of the legacy Keras callback)
+lr_factor: 0.1
+lr_patience: 5
 # Part of the training set held out for early stopping (the legacy script used the test set).
 val_size: 0.1
 # cpu by default: reproducible, and MPS in this torch build crashes on macOS 14.
