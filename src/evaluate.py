@@ -1,4 +1,4 @@
-"""Stage `evaluate`: compare the trained models and list their errors.
+"""Stage `evaluate`: metrics table, confusion matrices, word clouds and errors of all models.
 
 Usage: python src/evaluate.py
 """
@@ -12,27 +12,29 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from omegaconf import DictConfig
 
-from common import LABEL, report_dir
-from metrics import save_json
+from common import LABEL, TEXT, load_split, report_dir
+from metrics import save_confusion_matrix, save_json, save_wordclouds
+
+
+def predictions(cfg, name: str) -> pd.DataFrame:
+    path = report_dir(cfg, name) / "predictions.csv"
+    if not path.exists():
+        raise FileNotFoundError(f"{path} missing: run `python src/train.py model={name}`")
+    return pd.read_csv(path, keep_default_na=False)
 
 
 def collect(cfg) -> pd.DataFrame:
-    rows = {}
-    for name in cfg.evaluate.models:
-        path = report_dir(cfg, name) / "metrics.json"
-        if not path.exists():
-            raise FileNotFoundError(f"{path} missing: run `python src/train.py model={name}`")
-        rows[name] = pd.read_json(path, typ="series")
+    """One row per model: selection scores (train set) and test scores."""
+    rows = {
+        name: pd.read_json(report_dir(cfg, name) / "metrics.json", typ="series")
+        for name in cfg.evaluate.models
+    }
     return pd.DataFrame(rows).T
 
 
-def errors(cfg) -> pd.DataFrame:
+def errors(preds: dict[str, pd.DataFrame]) -> pd.DataFrame:
     """Every misclassified test article, for every model."""
-    frames = []
-    for name in cfg.evaluate.models:
-        pred = pd.read_csv(report_dir(cfg, name) / "predictions.csv", keep_default_na=False)
-        wrong = pred[pred[LABEL] != pred["pred"]]
-        frames.append(wrong.assign(model=name))
+    frames = [p[p[LABEL] != p["pred"]].assign(model=name) for name, p in preds.items()]
     return pd.concat(frames, ignore_index=True)
 
 
@@ -47,10 +49,24 @@ def plot_comparison(table: pd.DataFrame, path: Path) -> None:
 @hydra.main(version_base="1.3", config_path="../conf", config_name="config")
 def main(cfg: DictConfig) -> None:
     out = Path(cfg.paths.reports_dir)
+    plots = out / "plots"
+    plots.mkdir(parents=True, exist_ok=True)
+    preds = {name: predictions(cfg, name) for name in cfg.evaluate.models}
+
     table = collect(cfg)
-    save_json(table.round(4).to_dict(orient="index"), out / "metrics.json")
-    plot_comparison(table, out / "comparison.png")
-    errs = errors(cfg)
+    # Each model has its own selection score (cv_* or val_accuracy): drop the empty cells.
+    summary = {name: row.dropna().round(4).to_dict() for name, row in table.iterrows()}
+    save_json(summary, out / "metrics.json")
+    plot_comparison(table, plots / "comparison.png")
+    for name, pred in preds.items():
+        title = f"{name} ({cfg.preprocess.name})"
+        save_confusion_matrix(
+            pred[LABEL], pred["pred"], list(cfg.data.labels), plots / f"confusion_{name}.png", title
+        )
+    train, _ = load_split(cfg)
+    save_wordclouds(train, TEXT, LABEL, plots / "wordclouds", cfg.seed)
+
+    errs = errors(preds)
     errs.to_csv(out / "errors.csv", index=False)
     pairs = errs.groupby(["model", LABEL, "pred"]).size().rename("count").reset_index()
     pairs.sort_values("count", ascending=False).to_csv(out / "error_pairs.csv", index=False)

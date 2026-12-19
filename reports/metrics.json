@@ -1,12 +1,18 @@
 {
   "logreg": {
     "accuracy": 0.9793,
+    "cv_accuracy": 0.9768,
+    "cv_accuracy_std": 0.0065,
+    "cv_f1_macro": 0.976,
     "f1_macro": 0.9785,
     "precision_macro": 0.9796,
     "recall_macro": 0.9777
   },
   "naive_bayes": {
     "accuracy": 0.9793,
+    "cv_accuracy": 0.9737,
+    "cv_accuracy_std": 0.0081,
+    "cv_f1_macro": 0.9724,
     "f1_macro": 0.9782,
     "precision_macro": 0.9782,
     "recall_macro": 0.9783
@@ -15,6 +21,7 @@
     "accuracy": 0.9568,
     "f1_macro": 0.9546,
     "precision_macro": 0.9562,
-    "recall_macro": 0.9533
+    "recall_macro": 0.9533,
+    "val_accuracy": 0.9688
   }
 }

@@ -25,6 +25,12 @@ paths:
   reports_dir: reports
   nltk_data: .cache/nltk_data
 
+selection:
+  # Hyperparameters are chosen on the training set only (k-fold cross-validation for the
+  # TF-IDF models, the validation split for the LSTM); the test set is used once, at the end.
+  cv_folds: 5
+  n_jobs: -1  # parallel folds
+
 mlflow:
   # The server URI can be overridden per machine with MLFLOW_TRACKING_URI.
   tracking_uri: ${oc.env:MLFLOW_TRACKING_URI,http://127.0.0.1:5001}
@@ -34,3 +40,9 @@ mlflow:
 
 evaluate:
   models: [logreg, naive_bayes, lstm]
+
+quality_gate:
+  # The pipeline fails if the best model scores below the weakest reference of the legacy
+  # scripts (Naive Bayes, 94.97% accuracy): a change must not make us worse than what we
+  # inherited. Checked on the test set of the evaluate stage.
+  min_accuracy: 0.95
