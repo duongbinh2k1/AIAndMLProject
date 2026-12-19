@@ -24,6 +24,7 @@ paths:
   models_dir: models
   reports_dir: reports
   nltk_data: .cache/nltk_data
+  hf_cache: .cache/huggingface  # pretrained BERT weights, kept inside the project
 
 selection:
   # Hyperparameters are chosen on the training set only (k-fold cross-validation for the

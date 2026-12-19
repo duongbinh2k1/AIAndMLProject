@@ -150,10 +150,10 @@ def write_reports(cfg, test, y_pred, selection: dict[str, float]) -> dict[str, f
     return metrics
 
 
-def log_plots(cfg, train, test, y_pred) -> None:
+def log_plots(cfg, train, test, y_pred, title: str | None = None) -> None:
     """Confusion matrix and word clouds of this run, logged to MLflow only."""
     with tempfile.TemporaryDirectory() as tmp:
-        title = f"{cfg.model.name} ({cfg.preprocess.name})"
+        title = title or f"{cfg.model.name} ({cfg.preprocess.name})"
         cm = Path(tmp) / "confusion_matrix.png"
         save_confusion_matrix(test[LABEL], y_pred, list(cfg.data.labels), cm, title)
         save_wordclouds(train, TEXT, LABEL, Path(tmp) / "wordclouds", cfg.seed)

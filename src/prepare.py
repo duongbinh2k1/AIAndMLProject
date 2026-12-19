@@ -6,11 +6,23 @@ Usage: python src/prepare.py [preprocess=stem] [split.test_size=0.2]
 from __future__ import annotations
 
 import hydra
+import pandas as pd
 from omegaconf import DictConfig
 from sklearn.model_selection import train_test_split
 
 from common import LABEL, TEXT, processed_path, read_raw, set_seed
 from text_cleaning import build_cleaner
+
+
+def split(df: pd.DataFrame, cfg: DictConfig) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """The train/test split of the project. Also used by train_bert.py on the raw texts, so
+    that every model, inside or outside the pipeline, is tested on the same articles."""
+    return train_test_split(
+        df,
+        test_size=cfg.split.test_size,
+        random_state=cfg.seed,
+        stratify=df[LABEL] if cfg.split.stratify else None,
+    )
 
 
 def prepare(cfg: DictConfig) -> None:
@@ -19,12 +31,7 @@ def prepare(cfg: DictConfig) -> None:
     df[TEXT] = df[TEXT].fillna("")
     df[TEXT] = df[TEXT].map(build_cleaner(cfg.preprocess, cfg.paths.nltk_data))
 
-    train, test = train_test_split(
-        df,
-        test_size=cfg.split.test_size,
-        random_state=cfg.seed,
-        stratify=df[LABEL] if cfg.split.stratify else None,
-    )
+    train, test = split(df, cfg)
     for name, part in (("train", train), ("test", test)):
         path = processed_path(cfg, name)
         path.parent.mkdir(parents=True, exist_ok=True)
