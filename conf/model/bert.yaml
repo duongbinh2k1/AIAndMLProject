@@ -7,4 +7,6 @@ max_len: 256  # word pieces; the first 256 cover the headline and the opening pa
 batch_size: 16
 epochs: 2
 lr: 0.00005
+weight_decay: 0.01
+warmup_ratio: 0.1  # share of the steps with a rising learning rate
 threads: 8

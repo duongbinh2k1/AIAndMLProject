@@ -7,9 +7,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-experiment() {  # experiment <name> [dvc exp run options...]
+reset() {  # back to the committed state
   git restore --source=HEAD --staged --worktree conf data/raw/bbc-text.csv.dvc dvc.lock reports
   dvc checkout -q --force
+}
+
+experiment() {  # experiment <name> [dvc exp run options...]
+  reset
   dvc exp remove "$1" >/dev/null 2>&1 || true
   echo "=== $*"
   dvc exp run -n "$@"
@@ -27,13 +31,13 @@ experiment prep-stem -S conf/pipeline.yaml:preprocess=stem
 experiment prep-raw -S conf/pipeline.yaml:preprocess=raw
 
 # Data version: the same code on data v1 (with duplicates).
+reset
 git checkout data-v1 -- data/raw/bbc-text.csv.dvc
 dvc pull -q --force data/raw/bbc-text.csv.dvc  # v1 may only be on the remote
 dvc exp remove data-v1 >/dev/null 2>&1 || true
 echo "=== data-v1"
 dvc exp run -n data-v1
 
-git restore --source=HEAD --staged --worktree conf data/raw/bbc-text.csv.dvc dvc.lock reports
-dvc checkout -q --force
+reset
 dvc exp show --md --drop '.*' \
-  --keep 'Experiment|\.(accuracy|f1_macro)$|^(C|alpha|hidden|spatial_dropout|ngram_max|preprocess)$'
+  --keep 'Experiment|.*\.(accuracy|f1_macro)|^(C|alpha|hidden|spatial_dropout|ngram_max|preprocess)$'
