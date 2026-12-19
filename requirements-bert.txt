@@ -1,0 +1,3 @@
+# Optional: only for src/train_bert.py (DistilBERT, run outside the pipeline).
+# pip install -r requirements.txt -r requirements-bert.txt
+transformers==5.27.1

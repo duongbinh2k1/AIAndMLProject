@@ -1,0 +1,15 @@
+# DistilBERT fine-tuning. Run outside the DVC pipeline (see README): about 11 minutes on an
+# 8-core laptop CPU, a 255 MB model and a download from the Hugging Face Hub.
+# Usage: python src/train_bert.py model=bert
+name: bert
+input: raw_text  # BERT has its own tokenizer: it reads the uncleaned text
+pretrained: distilbert-base-uncased
+max_len: 256  # word pieces; the first 256 cover the headline and the opening paragraphs
+batch_size: 16
+epochs: 3
+lr: 0.00005
+weight_decay: 0.01
+warmup_ratio: 0.1
+val_size: 0.1  # part of the training set used to pick the best epoch
+device: cpu
+threads: 8
