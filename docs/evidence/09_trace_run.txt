@@ -1,19 +1,12 @@
-$ python src/trace_run.py --best naive_bayes
-run        2f65ad5a3ae44d6aa32b6e2d73ae1102  (naive_bayes-lemma)
-metrics    accuracy=0.9793  f1_macro=0.9782
-code       git 397d0036fb6ee9dbae8550ec39721ea9f07c78e1  (uncommitted changes: True)
-dvc exp    -
-data       data/raw/bbc-text.csv md5 ebef0b9ab8d41ef44a02487cb5d82418
-           found in commit f448332  (tag: data-v2) chore: switch to deduplicated data v2
-processed  train md5 9add832098b06e0286428643de833974
-           test md5  3d9df1e4d5c6dde55d8848fcd0b6e3e5
-config     the resolved config is logged with the run: hydra/config.yaml
+$ python src/trace_run.py --best logreg
+run      9eedc85ee12a416f82c5f7ebe78ac1ab (logreg-lemma), accuracy 0.9812
+code     git commit 671fa21cf7d7424182d029250a4e19b560138979
+data     md5 ebef0b9ab8d41ef44a02487cb5d82418, recorded in:
+           f448332 chore: switch to deduplicated data v2
+config   logged with the run: artifact hydra/config.yaml, and the run's params
 
-To rebuild this run:
-  git checkout 397d003
+To rebuild it:
+  git checkout 671fa21
   git checkout f448332 -- data/raw/bbc-text.csv.dvc
-  dvc checkout
-  python src/validate.py
-  python src/prepare.py preprocess=lemma seed=42 split.stratify=True split.test_size=0.25
-  python src/features.py preprocess=lemma features.max_features=null features.min_df=1 features.ngram_max=2 features.ngram_min=1 features.norm=l2 features.sublinear_tf=True
-  python src/train.py model=naive_bayes preprocess=lemma seed=42 model.alpha=0.01
+  dvc pull && dvc repro
+  (it was the experiment tfidf-unigram: apply its params from the run first)

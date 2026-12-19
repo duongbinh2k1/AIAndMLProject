@@ -1,4 +1,4 @@
-$ sed alpha 1.0 -> 0.1 in conf/model/naive_bayes.yaml
+$ sed -i "s/alpha: 0.01/alpha: 0.05/" conf/model/naive_bayes.yaml
 $ dvc status
 train@naive_bayes:
 	changed deps:
@@ -13,35 +13,28 @@ Stage 'features' didn't change, skipping
 Stage 'train@logreg' didn't change, skipping
 Running stage 'train@naive_bayes':
 > python src/train.py model=naive_bayes preprocess=lemma
-🏃 View run naive_bayes-lemma at: http://127.0.0.1:5001/#/experiments/1/runs/2a2554889f304f64a1ee5588fce52d8b
-🧪 View experiment at: http://127.0.0.1:5001/#/experiments/1
-train naive_bayes: accuracy=0.9749, f1_macro=0.9737, precision_macro=0.9749, recall_macro=0.9733
+train naive_bayes: accuracy=0.9793, f1_macro=0.9783
 Updating lock file 'dvc.lock'
+
 Stage 'train@lstm' didn't change, skipping
 Running stage 'evaluate':
-> python src/evaluate.py
-             accuracy  f1_macro  precision_macro  recall_macro
-logreg         0.9713    0.9706           0.9714        0.9701
-naive_bayes    0.9749    0.9737           0.9749        0.9733
-lstm           0.9497    0.9477           0.9500        0.9474
+> python src/evaluate.py preprocess=lemma
+             accuracy  f1_macro
+logreg         0.9793    0.9785
+naive_bayes    0.9793    0.9783
+lstm           0.9568    0.9546
 Updating lock file 'dvc.lock'
+
+Running stage 'quality_gate':
+> python src/quality_gate.py
+quality gate: {'best_model': 'logreg', 'best_accuracy': 0.9793, 'min_accuracy': 0.95, 'passed': True}
+Updating lock file 'dvc.lock'
+
 To track the changes with git, run:
+
 	git add dvc.lock
+
 To enable auto staging, run:
+
 	dvc config core.autostage true
 Use `dvc push` to send your updates to remote storage.
-
-$ dvc params diff
-Path                         Param    HEAD    workspace
-conf/model/naive_bayes.yaml  alpha    1.0     0.1
-
-$ dvc metrics diff
-Path                              Metric                       HEAD     workspace    Change
-reports/naive_bayes/metrics.json  accuracy                     0.9623   0.97487      0.01257
-reports/naive_bayes/metrics.json  f1_macro                     0.96042  0.97369      0.01327
-reports/naive_bayes/metrics.json  precision_macro              0.96511  0.97492      0.00981
-reports/naive_bayes/metrics.json  recall_macro                 0.95852  0.97332      0.01479
-reports/metrics.json              naive_bayes.accuracy         0.9623   0.9749       0.0126
-reports/metrics.json              naive_bayes.f1_macro         0.9604   0.9737       0.0133
-reports/metrics.json              naive_bayes.precision_macro  0.9651   0.9749       0.0098
-reports/metrics.json              naive_bayes.recall_macro     0.9585   0.9733       0.0148

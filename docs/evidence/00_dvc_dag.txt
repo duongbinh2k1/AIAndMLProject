@@ -39,7 +39,7 @@ $ dvc dag
                                               | quality_gate |                                              
                                               +--------------+                                              
 
-$ dvc dag --md   (Mermaid, renders on GitHub)
+$ dvc dag --md
 ```mermaid
 flowchart TD
 	node1["data/raw/bbc-text.csv.dvc"]
