@@ -37,15 +37,20 @@ conf/                 Hydra configuration (the only place where parameters live)
   pipeline.yaml       pipeline-level choices read by dvc.yaml: preprocessing, models
   preprocess/         lemma (default), stem, raw
   features/tfidf.yaml TF-IDF settings
-  model/              logreg, naive_bayes, lstm
+  model/              logreg, naive_bayes, lstm, bert (bert: outside the pipeline)
 src/                  pipeline stages, each one a Hydra app
   validate.py         Pandera schema on the raw data; stops the pipeline on failure
   prepare.py          clean the texts, stratified train/test split -> data/processed/
   features.py         fit TF-IDF on train -> data/features/
-  train.py            fit one model, evaluate, log to MLflow -> models/<name>/, reports/<name>/
-  evaluate.py         compare models, list errors -> reports/
+  train.py            selection score (CV or validation), fit, test scores, MLflow run
+                      -> models/<name>/, reports/<name>/
+  evaluate.py         metrics table, confusion matrices, word clouds, errors -> reports/
+  quality_gate.py     fails the pipeline if the best model is below the threshold
+  train_bert.py       DistilBERT fine-tuning, run once outside the pipeline
   deduplicate.py      builds data v2 (not a pipeline stage)
-reports/              metrics (in Git) and plots (in DVC)
+  trace_run.py        from an MLflow run back to its code, data and parameters
+scripts/              run_experiments.sh: every experiment of the report
+reports/              metrics (in Git) and plots (in DVC, reports/plots/)
 docs/evidence/        command logs used in the report
 tests/                unit tests and an end-to-end smoke test on data/sample/
 data/raw/             bbc-text.csv, versioned by DVC (`bbc-text.csv.dvc` is in Git)
@@ -102,8 +107,9 @@ If the server is not reachable, the stages log to `sqlite:///mlflow.db` in the p
 so the pipeline never fails because of tracking. Browse it with `mlflow ui --backend-store-uri
 sqlite:///mlflow.db`.
 
-Each run records its parameters, accuracy and macro F1 (plus macro precision and recall), the
-confusion matrix, word clouds per class, the predictions, the model, its resolved Hydra
+Each run records its parameters, its selection score (`cv_accuracy` or `val_accuracy`), its
+test accuracy and macro F1 (plus macro precision and recall), the confusion matrix and word
+clouds per class (`plots/`), the predictions, the model, its resolved Hydra
 config (`hydra/`), and tags that tie it to the exact code and data: `git_sha`, `git_dirty`,
 `data_hash` (the md5 DVC stores in `data/raw/bbc-text.csv.dvc`), `train_md5`, `test_md5`, and
 `dvc_exp` / `dvc_stage` when it runs inside DVC. LSTM runs also log their training curves.
@@ -120,12 +126,12 @@ that rebuild the run, with every parameter written explicitly (`docs/evidence/09
 ## Pipeline (DVC)
 
 ```text
-data/raw/bbc-text.csv.dvc -> validate -> prepare -> features -> train@logreg      -> evaluate
+data/raw/bbc-text.csv.dvc -> validate -> prepare -> features -> train@logreg      -> evaluate -> quality_gate
                                                 \           -> train@naive_bayes ->
                                                  \--------> -> train@lstm        ->
 ```
 
-`dvc dag` draws it. `dvc repro` runs only the stages whose inputs changed:
+`dvc dag` draws it (`docs/evidence/00_dvc_dag.txt`, with a Mermaid version). `dvc repro` runs only the stages whose inputs changed:
 see `docs/evidence/01..03` (an unchanged pipeline is skipped, a change of
 `conf/model/naive_bayes.yaml:alpha` reruns only `train@naive_bayes` and `evaluate`, and going
 back to the old value restores the outputs from the DVC run-cache without training).
@@ -133,12 +139,16 @@ back to the old value restores the outputs from the DVC run-cache without traini
 ### How Hydra and DVC are connected
 
 - Each stage is a Hydra app and reads its parameters from `conf/` only.
-- Each stage lists in `dvc.yaml`, under `params`, the config keys or files it reads:
-  `prepare` depends on `conf/config.yaml:[seed, data, split]` and on the selected
-  `conf/preprocess/<name>.yaml`, each `train@<model>` on `conf/model/<model>.yaml` and the seed,
-  `features` on `conf/features/tfidf.yaml`. DVC stores their values in `dvc.lock`, so a change in
-  one file reruns only the stages that read it. MLflow settings are not listed: changing the
+- Each stage lists in `dvc.yaml` the code it imports (`deps`) and the config keys or files it
+  reads (`params`): `prepare` depends on `conf/config.yaml:[seed, data, split]` and on the
+  selected `conf/preprocess/<name>.yaml`, `features` on `conf/features/tfidf.yaml`, each
+  `train@<model>` on `conf/model/<model>.yaml`, `conf/config.yaml:[seed, data, selection]` and,
+  for the TF-IDF models, on `conf/features/tfidf.yaml` too (the vectorizer is refitted inside
+  the cross-validation folds). DVC stores their values in `dvc.lock`, so a change in one file
+  reruns only the stages that read it. MLflow settings and paths are not listed: changing the
   tracking server does not retrain anything.
+- `foreach` cannot take a list per model from `vars`, so each model in `conf/pipeline.yaml`
+  names one extra dependency and one extra params file.
 - Choices that select a Hydra config group (which preprocessing, which models) live in
   `conf/pipeline.yaml`. `dvc.yaml` reads it with `vars` and passes the values to the Hydra apps
   as command-line overrides, e.g. `python src/train.py model=${key} preprocess=${preprocess}`.
@@ -150,6 +160,13 @@ classes, there are no missing values and no extra columns. On failure it writes 
 to `reports/validation.json` and exits with code 1, so `dvc repro` stops before training
 (`docs/evidence/04`). Duplicated texts are counted in the report but are not an error.
 
+### Quality gate
+
+The last stage fails when the best model's test accuracy is below
+`quality_gate.min_accuracy` (0.95): the weakest reference score of the legacy scripts (Naive
+Bayes, 94.97%). A change that makes every model worse than what we inherited stops the
+pipeline. The result is in `reports/quality_gate.json`.
+
 ## Data versions
 
 | Tag       | Rows  | Content                                                     |
@@ -159,7 +176,7 @@ to `reports/validation.json` and exits with code 1, so `dvc repro` stops before 
 
 ```bash
 git checkout data-v1 && dvc checkout       # data v1
-git checkout feat/dvc-pipeline && dvc checkout   # back to the latest version
+git checkout main && dvc checkout                # back to the latest version
 ```
 
 To use the old data with the current code, restore only the pointer:
@@ -171,8 +188,13 @@ seen during training. Comparison of the two versions: `docs/evidence/05`.
 
 ## Experiments
 
-`bash scripts/run_experiments.sh` runs all the experiments of the report (about 30 minutes)
-and prints the comparison table. One experiment by hand:
+`bash scripts/run_experiments.sh` runs all the experiments of the report (about 50 minutes)
+and prints the comparison table (`docs/evidence/08`).
+
+Hyperparameters are **chosen on the training set only**: 5-fold cross-validation accuracy
+(`cv_accuracy`) for the TF-IDF models, accuracy on a validation split of the training set
+(`val_accuracy`) for the LSTM. The test scores are reported, never used to choose.
+One experiment by hand:
 
 ```bash
 dvc exp run -S conf/model/logreg.yaml:C=8              # change one parameter
@@ -191,17 +213,31 @@ ruff check src tests
 
 ## Results (committed configuration, data v2)
 
-| Model               | Accuracy | Macro F1 | Reference |
-| ------------------- | -------- | -------- | --------- |
-| Logistic Regression | 97.93%   | 97.85%   | 96.58%    |
-| Multinomial NB      | 97.93%   | 97.82%   | 94.97%    |
-| BiLSTM              | 95.68%   | 95.46%   | 99.22%    |
+| Model                             | Selection score (train) | Test accuracy | Test macro F1 | Reference |
+| --------------------------------- | ----------------------- | ------------- | ------------- | --------- |
+| Logistic Regression (C=32)        | CV 97.99%               | 98.12%        | 98.10%        | 96.58%    |
+| Multinomial NB (alpha=0.01)       | CV 97.55%               | 96.62%        | 96.47%        | 94.97%    |
+| BiLSTM                            | val 96.88%              | 95.68%        | 95.46%        | 99.22%    |
+| DistilBERT (outside the pipeline) | val 98.12%              | 98.87%        | 98.87%        | 99.60%    |
 
-Experiments, comparison of preprocessing and data versions, error analysis and limits:
+Protocol, experiments, preprocessing and data versions, error analysis and limits:
 [docs/results.md](docs/results.md).
 
 The legacy LSTM used the test set for early stopping, which inflates its score. Here early
 stopping uses 10% of the training set, and the test set is only used once, at the end.
+
+## BERT (outside the pipeline)
+
+```bash
+pip install -r requirements-bert.txt
+python src/train_bert.py model=bert      # about 11 minutes on an 8-core CPU
+```
+
+DistilBERT is fine-tuned once, by hand, on the same split as the pipeline, and recorded in
+MLflow (tag `pipeline=outside dvc`) and in `reports/bert/`. It is not a DVC stage: it would
+double the time of every `dvc repro`, make the pipeline download weights from the Hugging Face
+Hub, and its 255 MB model would bloat the DVC remote (the model stays in `models/bert/`,
+outside Git and DVC). Pretrained weights are cached in `.cache/huggingface/`.
 
 ## Changes from the legacy scripts
 
