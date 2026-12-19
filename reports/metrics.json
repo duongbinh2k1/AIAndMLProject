@@ -1,27 +1,14 @@
 {
   "logreg": {
-    "accuracy": 0.9812,
-    "cv_accuracy": 0.9799,
-    "cv_accuracy_std": 0.0065,
-    "cv_f1_macro": 0.9795,
-    "f1_macro": 0.981,
-    "precision_macro": 0.982,
-    "recall_macro": 0.9802
+    "accuracy": 0.9793,
+    "f1_macro": 0.9785
   },
   "naive_bayes": {
-    "accuracy": 0.9662,
-    "cv_accuracy": 0.9755,
-    "cv_accuracy_std": 0.0073,
-    "cv_f1_macro": 0.9741,
-    "f1_macro": 0.9647,
-    "precision_macro": 0.9647,
-    "recall_macro": 0.9647
+    "accuracy": 0.9793,
+    "f1_macro": 0.9782
   },
   "lstm": {
     "accuracy": 0.9568,
-    "f1_macro": 0.9546,
-    "precision_macro": 0.9562,
-    "recall_macro": 0.9533,
-    "val_accuracy": 0.9688
+    "f1_macro": 0.9546
   }
 }

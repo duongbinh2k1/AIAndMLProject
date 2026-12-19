@@ -1,3 +1,3 @@
 name: naive_bayes
 input: tfidf
-alpha: 0.01  # highest 5-fold CV accuracy among 0.01, 0.1, 0.3, 1.0
+alpha: 0.01

@@ -13,7 +13,7 @@ from pathlib import Path
 import hydra
 from omegaconf import DictConfig
 
-from metrics import save_json
+from common import save_json
 
 
 def check(table: dict[str, dict[str, float]], min_accuracy: float) -> dict:
@@ -30,14 +30,9 @@ def check(table: dict[str, dict[str, float]], min_accuracy: float) -> dict:
 @hydra.main(version_base="1.3", config_path="../conf", config_name="config")
 def main(cfg: DictConfig) -> None:
     out = Path(cfg.paths.reports_dir)
-    table = json.loads((out / "metrics.json").read_text())
-    result = check(table, cfg.quality_gate.min_accuracy)
+    result = check(json.loads((out / "metrics.json").read_text()), cfg.quality_gate.min_accuracy)
     save_json(result, out / "quality_gate.json")
-    verdict = "passed" if result["passed"] else "FAILED"
-    print(
-        f"quality gate {verdict}: best {result['best_model']} "
-        f"{result['best_accuracy']:.4f} (min {result['min_accuracy']})"
-    )
+    print(f"quality gate: {result}")
     if not result["passed"]:
         sys.exit(1)
 

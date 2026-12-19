@@ -1,12 +1,14 @@
-"""Helpers shared by every stage: seeding, data loading, paths."""
+"""Helpers shared by every stage: seeding, data loading, paths, JSON output."""
 
 from __future__ import annotations
 
+import json
 import random
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import torch
 
 TEXT = "text"
 LABEL = "label"
@@ -16,20 +18,12 @@ def set_seed(seed: int) -> None:
     """Seed every random generator we use, so a run can be replayed."""
     random.seed(seed)
     np.random.seed(seed)
-    try:
-        import torch
-
-        torch.manual_seed(seed)
-    except ImportError:
-        pass
+    torch.manual_seed(seed)
 
 
 def read_raw(cfg) -> pd.DataFrame:
     """Load the raw CSV and rename its columns to the internal names `text` and `label`."""
     df = pd.read_csv(cfg.data.raw, encoding="utf-8")
-    missing = {cfg.data.text_col, cfg.data.label_col} - set(df.columns)
-    if missing:
-        raise ValueError(f"{cfg.data.raw} is missing columns: {sorted(missing)}")
     return df.rename(columns={cfg.data.text_col: TEXT, cfg.data.label_col: LABEL})[[TEXT, LABEL]]
 
 
@@ -50,3 +44,8 @@ def model_dir(cfg) -> Path:
 
 def report_dir(cfg, name: str) -> Path:
     return Path(cfg.paths.reports_dir) / name
+
+
+def save_json(data: dict, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2) + "\n")

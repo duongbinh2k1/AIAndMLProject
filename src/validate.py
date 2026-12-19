@@ -16,8 +16,7 @@ import pandas as pd
 import pandera.pandas as pa
 from omegaconf import DictConfig
 
-from common import LABEL, TEXT, read_raw
-from metrics import save_json
+from common import LABEL, TEXT, read_raw, save_json
 
 
 def build_schema(labels: list[str]) -> pa.DataFrameSchema:

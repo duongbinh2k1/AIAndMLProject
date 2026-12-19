@@ -8,7 +8,7 @@ vocab_size: 15000
 max_len: 400  # longer texts are cut; ~93% of cleaned articles are shorter
 emb_dim: 128
 hidden: 128
-spatial_dropout: 0.5  # with hidden 128: best validation accuracy (tie with 0.8, lower val loss)
+spatial_dropout: 0.5
 dropout: 0.5
 dense: 64
 epochs: 25
@@ -20,6 +20,6 @@ lr_factor: 0.1
 lr_patience: 5
 # Part of the training set held out for early stopping (the legacy script used the test set).
 val_size: 0.1
-# cpu by default: reproducible, and MPS in this torch build crashes on macOS 14.
-device: cpu  # cpu | mps | cuda | auto
+# cpu: reproducible, and MPS in this torch build crashes on macOS 14.
+device: cpu  # cpu | mps | cuda
 threads: 4  # more CPU threads made training slower in our benchmark

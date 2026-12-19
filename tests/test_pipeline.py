@@ -28,8 +28,6 @@ def cfg(make_cfg, tmp_path):
         "mlflow.tracking_uri=http://127.0.0.1:9",  # unreachable on purpose: tests the fallback
         f"mlflow.fallback_uri=sqlite:///{tmp_path}/mlflow.db",
         "evaluate.models=[logreg,naive_bayes]",
-        "selection.cv_folds=3",
-        "selection.n_jobs=1",
         "quality_gate.min_accuracy=0.0",  # 100 articles: the real threshold is not the point
     )
 
@@ -41,7 +39,6 @@ def test_pipeline_runs_end_to_end(cfg, make_cfg, tmp_path):
         cfg.model = make_cfg(f"model={model}").model
         metrics = train.run(cfg)
         assert 0.0 <= metrics["accuracy"] <= 1.0
-        assert 0.0 <= metrics["cv_accuracy"] <= 1.0  # selection score from the train set
         assert (tmp_path / "models" / model / "model.joblib").exists()
 
     evaluate.main.__wrapped__(cfg)

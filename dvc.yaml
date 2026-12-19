@@ -5,8 +5,8 @@
 # - each stage lists the code it imports under `deps` and the exact config keys or files it
 #   reads under `params`, so that a change in code or in conf/ reruns only the stages that
 #   depend on it (DVC hashes these values in dvc.lock).
-# - pipeline-level choices (preprocessing, list of models) live in conf/pipeline.yaml and are
-#   passed to the Hydra apps as overrides on the command line.
+# - pipeline-level choices (preprocessing, list of models) live in conf/pipeline.yaml; dvc.yaml
+#   reads them with `vars` and passes them to the Hydra apps as command-line overrides.
 vars:
   - conf/pipeline.yaml
 
@@ -16,7 +16,6 @@ stages:
     deps:
       - src/validate.py
       - src/common.py
-      - src/metrics.py
       - data/raw/bbc-text.csv
     params:
       - conf/config.yaml:
@@ -61,18 +60,15 @@ stages:
       deps:
         - src/train.py
         - src/common.py
-        - src/features.py
         - src/metrics.py
         - src/tracking.py
         - data/processed
-        - ${item.extra_dep}
+        - ${item}  # TF-IDF matrices, or the LSTM code
       params:
         - conf/config.yaml:
             - seed
             - data
-            - selection
         - conf/model/${key}.yaml:
-        - ${item.extra_params}:
       outs:
         - models/${key}
         - reports/${key}/predictions.csv
@@ -100,12 +96,10 @@ stages:
           - evaluate
     outs:
       - reports/errors.csv
-      - reports/error_pairs.csv
     metrics:
       - reports/metrics.json:
           cache: false
     plots:
-      - reports/plots/comparison.png
       - reports/plots/confusion_logreg.png
       - reports/plots/confusion_naive_bayes.png
       - reports/plots/confusion_lstm.png
@@ -115,7 +109,7 @@ stages:
     cmd: python src/quality_gate.py
     deps:
       - src/quality_gate.py
-      - src/metrics.py
+      - src/common.py
       - reports/metrics.json
     params:
       - conf/config.yaml:
@@ -124,17 +118,3 @@ stages:
       - reports/quality_gate.json:
           cache: false
 
-# Interactive confusion matrices for `dvc plots show` / `dvc plots diff`.
-plots:
-  - reports/logreg/predictions.csv:
-      template: confusion
-      x: label
-      y: pred
-  - reports/naive_bayes/predictions.csv:
-      template: confusion
-      x: label
-      y: pred
-  - reports/lstm/predictions.csv:
-      template: confusion
-      x: label
-      y: pred

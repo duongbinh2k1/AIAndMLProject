@@ -82,16 +82,6 @@ class BiLSTMClassifier(nn.Module):
         return self.head(torch.cat([forward, backward], dim=1))
 
 
-def pick_device(name: str) -> torch.device:
-    if name != "auto":
-        return torch.device(name)
-    if torch.cuda.is_available():
-        return torch.device("cuda")
-    if torch.backends.mps.is_available():
-        return torch.device("mps")
-    return torch.device("cpu")
-
-
 def _batches(data, batch_size: int, shuffle: bool, generator=None):
     """Yield (ids, labels) batches from data = (ids, labels)."""
     x, y = data
@@ -122,7 +112,8 @@ def _run_epoch(model, data, batch_size, device, loss_fn, optimizer=None, generat
 def fit(model, train_data, val_data, p, device, seed: int, on_epoch=None):
     """Adam + early stopping on val accuracy + ReduceLROnPlateau on val loss (as in Keras).
 
-    Returns the model with its best weights and the best validation accuracy.
+    `on_epoch(epoch, metrics)` is called after every epoch. Returns the model with the
+    weights of its best epoch.
     """
     model.to(device)
     loss_fn = nn.CrossEntropyLoss()
@@ -140,7 +131,15 @@ def fit(model, train_data, val_data, p, device, seed: int, on_epoch=None):
         val_loss, val_acc = _run_epoch(model, val_data, p.batch_size, device, loss_fn)
         scheduler.step(val_loss)
         if on_epoch:
-            on_epoch(epoch, train_loss, train_acc, val_loss, val_acc)
+            on_epoch(
+                epoch,
+                {
+                    "train_loss": train_loss,
+                    "train_acc": train_acc,
+                    "val_loss": val_loss,
+                    "val_acc": val_acc,
+                },
+            )
         if val_acc > best_acc:
             best_acc, best_state, stale = val_acc, copy.deepcopy(model.state_dict()), 0
         else:
@@ -148,7 +147,7 @@ def fit(model, train_data, val_data, p, device, seed: int, on_epoch=None):
             if stale >= p.patience:
                 break
     model.load_state_dict(best_state)
-    return model, best_acc
+    return model
 
 
 def predict(model, x, batch_size: int, device) -> np.ndarray:

@@ -1,4 +1,4 @@
 name: logreg
 input: tfidf
-C: 32.0  # highest 5-fold CV accuracy among 0.5, 2, 8, 32
+C: 8.0
 max_iter: 1000

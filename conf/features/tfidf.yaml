@@ -1,6 +1,6 @@
 # TF-IDF on word n-grams, as in Main_ML.py (CountVectorizer + TfidfTransformer).
 ngram_min: 1
-ngram_max: 1  # unigrams: higher 5-fold CV accuracy than uni+bigrams for both models
+ngram_max: 2
 sublinear_tf: true
 norm: l2
 min_df: 1
