@@ -13,6 +13,7 @@ conda create -n mlops python=3.11 -y && conda activate mlops
 pip install -r requirements.txt
 
 # 2. start MLflow (optional: without it, runs go to ./mlflow.db)
+mkdir -p .mlflow
 mlflow server --host 127.0.0.1 --port 5001 \
   --backend-store-uri sqlite:///.mlflow/mlflow.db \
   --artifacts-destination .mlflow/artifacts --serve-artifacts &
@@ -66,6 +67,9 @@ python src/train.py --multirun model=logreg model.C=0.5,2,8
 python src/prepare.py preprocess=stem
 ```
 
+A sweep is shown in `docs/evidence/07`. These commands overwrite the outputs of the pipeline;
+`dvc repro` puts the committed ones back.
+
 Each run writes its resolved configuration to `outputs/<date>/<time>/.hydra/` (or
 `multirun/...`); the same files are logged with the run in MLflow under `hydra/`.
 
@@ -108,7 +112,8 @@ reachable, they go to `sqlite:///mlflow.db` in the project, so the pipeline stil
 Each training run logs its parameters, accuracy and macro F1, the confusion matrix and word
 clouds (`plots/`), the model, its Hydra config (`hydra/`), and the LSTM training curves. Its
 tags link it to the code and the data: `git_sha` and `data_hash` (the md5 DVC writes in
-`data/raw/bbc-text.csv.dvc`), plus `dvc_exp` inside `dvc exp run`.
+`data/raw/bbc-text.csv.dvc`), plus `git_dirty` (true if code or configuration had uncommitted
+changes) and `dvc_exp` inside `dvc exp run`.
 
 Way back from a run to its code and data (`docs/evidence/09`):
 
