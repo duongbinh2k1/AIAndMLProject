@@ -4,6 +4,7 @@ import hashlib
 import os
 import subprocess
 import urllib.request
+from http.client import HTTPException
 from pathlib import Path
 
 import mlflow
@@ -50,7 +51,7 @@ def setup_mlflow(cfg) -> None:
     uri = cfg.mlflow.tracking_uri
     try:
         urllib.request.urlopen(f"{uri}/health", timeout=2)
-    except OSError:
+    except (OSError, HTTPException):
         print(f"MLflow server {uri} not reachable, using {cfg.mlflow.fallback_uri}")
         uri = cfg.mlflow.fallback_uri
     mlflow.set_tracking_uri(uri)
