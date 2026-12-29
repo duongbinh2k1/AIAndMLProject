@@ -67,7 +67,8 @@ def main(cfg):
         trainer.train()
         y_pred = np.array(labels)[trainer.predict(to_dataset(test)).predictions.argmax(axis=1)]
         log_results(cfg, train, test, y_pred)
-    trainer.save_model()
+        trainer.save_model()
+        mlflow.log_artifacts(trainer.args.output_dir, "model")
 
 
 if __name__ == "__main__":
