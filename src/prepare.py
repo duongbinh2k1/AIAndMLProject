@@ -10,8 +10,9 @@ from text_cleaning import build_cleaner
 
 
 def split(df, cfg):
+    stratify = df[LABEL] if cfg.split.stratify else None
     return train_test_split(
-        df, test_size=cfg.split.test_size, random_state=cfg.seed, stratify=df[LABEL]
+        df, test_size=cfg.split.test_size, random_state=cfg.seed, stratify=stratify
     )
 
 

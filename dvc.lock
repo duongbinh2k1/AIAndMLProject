@@ -53,8 +53,8 @@ stages:
       size: 713
     - path: src/prepare.py
       hash: md5
-      md5: a0fe8e89b2d8e7346eda4b0cd7c50e08
-      size: 960
+      md5: 99c063a9b4864e4fbad0e6d1e964b900
+      size: 1016
     - path: src/text_cleaning.py
       hash: md5
       md5: 709a82569844863f3b7b6c61ff2bfb3e
@@ -74,6 +74,7 @@ stages:
         seed: 42
         split:
           test_size: 0.25
+          stratify: true
       conf/preprocess/lemma.yaml:
         keep_stopwords:
         - my
