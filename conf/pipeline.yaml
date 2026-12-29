@@ -1,9 +1,7 @@
-# Choices read by dvc.yaml (`vars`). Change them here or per experiment:
-#   dvc exp run -S conf/pipeline.yaml:preprocess=stem
-preprocess: lemma  # lemma | stem | raw  -> conf/preprocess/<name>.yaml
+# Read by dvc.yaml.
+preprocess: lemma  # lemma, stem or raw
 
-# One `train` stage per model (foreach): model name -> the input it reads besides the
-# processed text. Keep the names in sync with `evaluate.models` in conf/config.yaml.
+# Models to train, with the extra file or folder each one depends on.
 models:
   logreg: data/features
   naive_bayes: data/features

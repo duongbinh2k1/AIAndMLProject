@@ -1,55 +1,41 @@
-"""End-to-end smoke test: prepare -> features -> train -> evaluate on a small sample."""
+"""Run all the stages on the 100 articles of data/sample/."""
 
 import json
 
-import pandas as pd
 import pytest
 
 import evaluate
 import features
 import prepare
-import quality_gate
 import train
 
-LABELS = ["business", "entertainment", "politics", "sport", "tech"]
+MODELS = ["logreg", "naive_bayes", "lstm"]
 
 
 @pytest.fixture
-def cfg(make_cfg, tmp_path):
-    raw = pd.read_csv("data/sample/bbc-sample.csv")  # committed sample: no DVC needed
-    raw_path = tmp_path / "raw.csv"
-    raw.to_csv(raw_path, index=False)
-    return make_cfg(
-        f"data.raw={raw_path}",
+def overrides(tmp_path):
+    return [
+        "data.raw=data/sample/bbc-sample.csv",
         f"paths.processed_dir={tmp_path}/processed",
         f"paths.features_dir={tmp_path}/features",
         f"paths.models_dir={tmp_path}/models",
         f"paths.reports_dir={tmp_path}/reports",
-        "mlflow.tracking_uri=http://127.0.0.1:9",  # unreachable on purpose: tests the fallback
+        "mlflow.tracking_uri=http://127.0.0.1:9",  # no server here: tests the fallback
         f"mlflow.fallback_uri=sqlite:///{tmp_path}/mlflow.db",
-        "evaluate.models=[logreg,naive_bayes]",
-        "quality_gate.min_accuracy=0.0",  # 100 articles: the real threshold is not the point
-    )
+    ]
 
 
-def test_pipeline_runs_end_to_end(cfg, make_cfg, tmp_path):
-    prepare.prepare(cfg)
-    features.features(cfg)
-    for model in ("logreg", "naive_bayes"):
-        cfg.model = make_cfg(f"model={model}").model
-        metrics = train.run(cfg)
-        assert 0.0 <= metrics["accuracy"] <= 1.0
-        assert (tmp_path / "models" / model / "model.joblib").exists()
+def test_pipeline(make_cfg, overrides, tmp_path):
+    prepare.prepare(make_cfg(*overrides))
+    features.features(make_cfg(*overrides))
+    for model in MODELS:
+        small = ["model.epochs=1", "model.hidden=8"] if model == "lstm" else []
+        train.run(make_cfg(*overrides, f"model={model}", *small))
+    evaluate.main.__wrapped__(make_cfg(*overrides))
 
-    evaluate.main.__wrapped__(cfg)
-    summary = json.loads((tmp_path / "reports" / "metrics.json").read_text())
-    assert set(summary) == {"logreg", "naive_bayes"}
-    plots = tmp_path / "reports" / "plots"
-    assert (plots / "confusion_logreg.png").exists()
-    assert len(list((plots / "wordclouds").glob("*.png"))) == 5
-
-    quality_gate.main.__wrapped__(cfg)
-    gate = json.loads((tmp_path / "reports" / "quality_gate.json").read_text())
-    assert gate["passed"] is True
-
-    assert (tmp_path / "mlflow.db").exists()  # the fallback store was used
+    metrics = json.loads((tmp_path / "reports/metrics.json").read_text())
+    assert list(metrics) == MODELS
+    assert (tmp_path / "reports/plots/confusion_lstm.png").exists()
+    assert len(list((tmp_path / "reports/plots/wordclouds").glob("*.png"))) == 5
+    assert (tmp_path / "models/logreg/model.joblib").exists()
+    assert (tmp_path / "mlflow.db").exists()

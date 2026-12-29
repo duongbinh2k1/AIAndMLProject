@@ -1,35 +1,25 @@
-"""Stage `features`: fit TF-IDF on the train set and transform both sets.
-
-Usage: python src/features.py [features.ngram_max=1]
-"""
-
-from __future__ import annotations
+"""Stage features: TF-IDF fitted on the train set only."""
 
 from pathlib import Path
 
 import hydra
 import joblib
 import scipy.sparse as sp
-from omegaconf import DictConfig
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 from common import TEXT, load_split
 
 
-def build_vectorizer(opts) -> TfidfVectorizer:
-    return TfidfVectorizer(
-        ngram_range=(opts.ngram_min, opts.ngram_max),
-        sublinear_tf=opts.sublinear_tf,
-        norm=opts.norm,
-        min_df=opts.min_df,
-        max_features=opts.max_features,
-    )
-
-
-def features(cfg: DictConfig) -> None:
+def features(cfg) -> None:
     train, test = load_split(cfg)
-    vectorizer = build_vectorizer(cfg.features)
-    x_train = vectorizer.fit_transform(train[TEXT])  # fit on train only: no leakage
+    p = cfg.features
+    vectorizer = TfidfVectorizer(
+        ngram_range=(p.ngram_min, p.ngram_max),
+        sublinear_tf=p.sublinear_tf,
+        norm=p.norm,
+        min_df=p.min_df,
+    )
+    x_train = vectorizer.fit_transform(train[TEXT])
     x_test = vectorizer.transform(test[TEXT])
 
     out = Path(cfg.paths.features_dir)
@@ -41,7 +31,7 @@ def features(cfg: DictConfig) -> None:
 
 
 @hydra.main(version_base="1.3", config_path="../conf", config_name="config")
-def main(cfg: DictConfig) -> None:
+def main(cfg):
     features(cfg)
 
 

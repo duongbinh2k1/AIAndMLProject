@@ -1,12 +1,4 @@
-# Pipeline: validate -> prepare -> features -> train@<model> -> evaluate -> quality_gate
-#
-# How Hydra and DVC are connected:
-# - every stage is a Hydra app; its parameters come from conf/ only.
-# - each stage lists the code it imports under `deps` and the exact config keys or files it
-#   reads under `params`, so that a change in code or in conf/ reruns only the stages that
-#   depend on it (DVC hashes these values in dvc.lock).
-# - pipeline-level choices (preprocessing, list of models) live in conf/pipeline.yaml; dvc.yaml
-#   reads them with `vars` and passes them to the Hydra apps as command-line overrides.
+# Stages read their parameters with Hydra. The keys and files they read are listed in params.
 vars:
   - conf/pipeline.yaml
 
@@ -31,8 +23,8 @@ stages:
       - src/common.py
       - src/text_cleaning.py
       - data/raw/bbc-text.csv
-      - reports/validation.json  # runs only after a successful validation
-      - conf/preprocess/lemma.yaml  # stem.yaml and raw.yaml inherit from it
+      - reports/validation.json  # validation first
+      - conf/preprocess/lemma.yaml  # stem and raw inherit from it
     params:
       - conf/config.yaml:
           - seed
@@ -43,7 +35,7 @@ stages:
       - data/processed
 
   features:
-    cmd: python src/features.py preprocess=${preprocess}
+    cmd: python src/features.py
     deps:
       - src/features.py
       - src/common.py
@@ -63,7 +55,7 @@ stages:
         - src/metrics.py
         - src/tracking.py
         - data/processed
-        - ${item}  # TF-IDF matrices, or the LSTM code
+        - ${item}
       params:
         - conf/config.yaml:
             - seed
@@ -77,12 +69,12 @@ stages:
             cache: false
 
   evaluate:
-    cmd: python src/evaluate.py preprocess=${preprocess}
+    cmd: python src/evaluate.py
     deps:
       - src/evaluate.py
       - src/common.py
       - src/metrics.py
-      - data/processed  # word clouds of the training texts
+      - data/processed
       - reports/logreg/metrics.json
       - reports/logreg/predictions.csv
       - reports/naive_bayes/metrics.json
@@ -92,7 +84,6 @@ stages:
     params:
       - conf/config.yaml:
           - seed
-          - data
           - evaluate
     outs:
       - reports/errors.csv

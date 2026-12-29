@@ -1,5 +1,3 @@
-# Main Hydra config. Every stage of the pipeline reads it.
-# Pick a group option on the command line, e.g. `model=naive_bayes preprocess=stem`.
 defaults:
   - preprocess: lemma
   - features: tfidf
@@ -16,7 +14,6 @@ data:
 
 split:
   test_size: 0.25
-  stratify: true
 
 paths:
   processed_dir: data/processed
@@ -24,19 +21,15 @@ paths:
   models_dir: models
   reports_dir: reports
   nltk_data: .cache/nltk_data
-  hf_cache: .cache/huggingface  # pretrained BERT weights, kept inside the project
+  hf_cache: .cache/huggingface
 
 mlflow:
-  # The server URI can be overridden per machine with MLFLOW_TRACKING_URI.
   tracking_uri: ${oc.env:MLFLOW_TRACKING_URI,http://127.0.0.1:5001}
-  # Used when the server is not reachable, so the pipeline still runs.
   fallback_uri: sqlite:///mlflow.db
-  experiment_name: bbc-classification
+  experiment_name: bbc-news
 
 evaluate:
   models: [logreg, naive_bayes, lstm]
 
 quality_gate:
-  # The pipeline fails if the best model is below the weakest reference score of the legacy
-  # scripts (Naive Bayes, 94.97%): a change must not make us worse than what we inherited.
-  min_accuracy: 0.95
+  min_accuracy: 0.95  # lowest reference score (Naive Bayes, 94.97%)

@@ -1,42 +1,32 @@
-"""Stage `evaluate`: metrics table, confusion matrices, word clouds and errors of all models.
+"""Stage evaluate: metrics, confusion matrices and errors of all the models, word clouds."""
 
-Usage: python src/evaluate.py
-"""
-
-from __future__ import annotations
-
+import json
 from pathlib import Path
 
 import hydra
 import pandas as pd
-from omegaconf import DictConfig
 
-from common import LABEL, TEXT, load_split, report_dir, save_json
+from common import LABEL, load_split, save_json
 from metrics import save_confusion_matrix, save_wordclouds
 
 
 @hydra.main(version_base="1.3", config_path="../conf", config_name="config")
-def main(cfg: DictConfig) -> None:
-    out = Path(cfg.paths.reports_dir)
-    plots = out / "plots"
+def main(cfg):
+    reports = Path(cfg.paths.reports_dir)
     summary, errors = {}, []
     for name in cfg.evaluate.models:
-        metrics = pd.read_json(report_dir(cfg, name) / "metrics.json", typ="series")
-        summary[name] = metrics.round(4).to_dict()
-        pred = pd.read_csv(report_dir(cfg, name) / "predictions.csv", keep_default_na=False)
-        title = f"{name} ({cfg.preprocess.name})"
-        labels = list(cfg.data.labels)
+        summary[name] = json.loads((reports / name / "metrics.json").read_text())
+        pred = pd.read_csv(reports / name / "predictions.csv", keep_default_na=False)
         save_confusion_matrix(
-            pred[LABEL], pred["pred"], labels, plots / f"confusion_{name}.png", title
+            pred[LABEL], pred["pred"], name, reports / "plots" / f"confusion_{name}.png"
         )
         errors.append(pred[pred[LABEL] != pred["pred"]].assign(model=name))
 
-    save_json(summary, out / "metrics.json")
+    save_json(summary, reports / "metrics.json")
+    pd.concat(errors).to_csv(reports / "errors.csv", index=False)
     train, _ = load_split(cfg)
-    save_wordclouds(train, TEXT, LABEL, plots / "wordclouds", cfg.seed)
-    # Every misclassified test article, for every model: input of the error analysis.
-    pd.concat(errors, ignore_index=True).to_csv(out / "errors.csv", index=False)
-    print(pd.DataFrame(summary).T.to_string())
+    save_wordclouds(train, reports / "plots" / "wordclouds", cfg.seed)
+    print(pd.DataFrame(summary).T.round(4))
 
 
 if __name__ == "__main__":
