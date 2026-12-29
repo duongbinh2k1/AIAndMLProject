@@ -17,31 +17,28 @@ def commits_with_data(pointer: str, md5: str) -> list[str]:
     ]
 
 
-def changed_values(params: dict, group: str, committed: dict) -> dict:
-    """Parameters of the run that are different in the commit."""
-    values = {key: params.get(f"{group}.{key}", str(old)) for key, old in committed.items()}
-    return {key: value for key, value in values.items() if value != str(committed[key])}
+def changed_params(run) -> list[str]:
+    """DVC options for the parameters of the run that are different in its commit."""
+    files = {
+        "model": f"conf/model/{run.data.tags['model']}.yaml",
+        "features": "conf/features/tfidf.yaml",
+    }
+    options = []
+    for group, file in files.items():
+        committed = yaml.safe_load(git("show", f"{run.data.tags['git_sha']}:{file}"))
+        for key, old in committed.items():
+            new = run.data.params[f"{group}.{key}"]
+            if new != str(old):
+                options.append(f"-S {file}:{key}={new}")
+    return options
 
 
 def rebuild_command(run) -> str:
-    tags, params = run.data.tags, run.data.params
-    if tags["model"] == "bert":
+    model, preprocess = run.data.tags["model"], run.data.tags["preprocess"]
+    if model == "bert":
         return "python src/train_bert.py model=bert"
-
-    def committed(file):
-        return yaml.safe_load(git("show", f"{tags['git_sha']}:{file}"))
-
-    files = {"model": f"conf/model/{tags['model']}.yaml", "features": "conf/features/tfidf.yaml"}
-    changes = [
-        f"-S {file}:{key}={value}"
-        for group, file in files.items()
-        for key, value in changed_values(params, group, committed(file)).items()
-    ]
-    if tags["preprocess"] != committed("conf/pipeline.yaml")["preprocess"]:
-        changes.append(f"-S conf/pipeline.yaml:preprocess={tags['preprocess']}")
-    if not changes:
-        return "dvc repro"
-    return " ".join(["dvc exp run", *changes, f"train@{tags['model']}"])
+    options = [f"-S conf/pipeline.yaml:preprocess={preprocess}", *changed_params(run)]
+    return f"dvc exp run {' '.join(options)} train@{model}"
 
 
 def main():

@@ -1,7 +1,11 @@
-from trace_run import changed_values
+from types import SimpleNamespace
+
+from trace_run import changed_params
 
 
-def test_changed_values():
-    params = {"model.C": "2", "model.max_iter": "1000", "features.ngram_max": "2"}
-    assert changed_values(params, "model", {"C": 8.0, "max_iter": 1000}) == {"C": "2"}
-    assert changed_values(params, "features", {"ngram_max": 2}) == {}
+def test_changed_params(monkeypatch):
+    committed = {"conf/model/logreg.yaml": "C: 8.0", "conf/features/tfidf.yaml": "ngram_max: 2"}
+    monkeypatch.setattr("trace_run.git", lambda _, file: committed[file.split(":")[1]])
+    params = {"model.C": "0.5", "features.ngram_max": "2"}
+    data = SimpleNamespace(tags={"model": "logreg", "git_sha": "abc"}, params=params)
+    assert changed_params(SimpleNamespace(data=data)) == ["-S conf/model/logreg.yaml:C=0.5"]
