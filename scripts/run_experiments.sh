@@ -15,7 +15,7 @@ experiment() {
 
 for c in 0.5 2 32; do experiment "logreg-C$c" -S "conf/model/logreg.yaml:C=$c"; done
 for a in 0.1 0.3 1.0; do experiment "nb-alpha$a" -S "conf/model/naive_bayes.yaml:alpha=$a"; done
-experiment lstm-hidden64 -S conf/model/lstm.yaml:hidden=64
+experiment lstm-hidden128 -S conf/model/lstm.yaml:hidden=128
 experiment lstm-sdrop0.8 -S conf/model/lstm.yaml:spatial_dropout=0.8
 experiment tfidf-unigram -S conf/features/tfidf.yaml:ngram_max=1
 experiment prep-stem -S conf/pipeline.yaml:preprocess=stem

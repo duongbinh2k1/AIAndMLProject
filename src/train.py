@@ -83,7 +83,10 @@ def train_lstm(cfg, train, test, out: Path):
                 "val_loss", factor=p.lr_factor, patience=p.lr_patience
             ),
             keras.callbacks.LambdaCallback(
-                on_epoch_end=lambda epoch, logs: mlflow.log_metrics(logs, step=epoch)
+                # prefix: "accuracy" is the name of the test score
+                on_epoch_end=lambda epoch, logs: mlflow.log_metrics(
+                    {f"epoch_{name}": value for name, value in logs.items()}, step=epoch
+                )
             ),
         ],
     )
