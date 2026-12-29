@@ -6,23 +6,21 @@ __pycache__/
 *.egg-info/
 .venv/
 
-# Data, features and models: versioned by DVC, never by Git
+# Data and models (versioned by DVC)
 /data/raw/*.csv
 /data/processed/
 /data/features/
 /models/
-/reports/
 
-# Run outputs
+# Hydra and MLflow outputs
 /outputs/
 /multirun/
 /mlruns/
 /mlflow.db
 /.mlflow/
 
-# Local caches and the local DVC remote
+# NLTK and Hugging Face downloads
 /.cache/
-/dvc-storage/
 
 # OS / editors
 .DS_Store

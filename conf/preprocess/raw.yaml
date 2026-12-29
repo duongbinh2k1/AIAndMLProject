@@ -1,0 +1,8 @@
+defaults:
+  - lemma
+  - _self_
+
+name: raw
+normalizer: none
+min_token_len: 1
+remove_stopwords: false

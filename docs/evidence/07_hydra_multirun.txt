@@ -1,0 +1,8 @@
+$ python src/train.py --multirun model=logreg model.C=0.5,2,8
+[2026-12-29 09:11:32,468][HYDRA] Launching 3 jobs locally
+[2026-12-29 09:11:32,468][HYDRA] 	#0 : model=logreg model.C=0.5
+logreg: {'accuracy': 0.9661654135338346, 'f1_macro': 0.9652905962931915}
+[2026-12-29 09:11:51,657][HYDRA] 	#1 : model=logreg model.C=2
+logreg: {'accuracy': 0.9774436090225563, 'f1_macro': 0.9770709153705598}
+[2026-12-29 09:12:08,835][HYDRA] 	#2 : model=logreg model.C=8
+logreg: {'accuracy': 0.9793233082706767, 'f1_macro': 0.9785395648481952}

@@ -1,0 +1,16 @@
+# Smaller than Main_DL.py (max_len 768, emb_dim 256, hidden 300) to train on a CPU.
+name: lstm
+vocab_size: 15000
+max_len: 400
+emb_dim: 128
+hidden: 64
+spatial_dropout: 0.8
+dropout: 0.5
+dense: 64
+epochs: 25
+batch_size: 50
+lr: 0.001
+val_size: 0.1
+patience: 10
+lr_factor: 0.1
+lr_patience: 5

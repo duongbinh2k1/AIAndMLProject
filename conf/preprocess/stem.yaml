@@ -1,0 +1,6 @@
+defaults:
+  - lemma
+  - _self_
+
+name: stem
+normalizer: stem

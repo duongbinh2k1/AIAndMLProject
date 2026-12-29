@@ -1,0 +1,14 @@
+# alpha back to 0.01
+$ dvc repro
+'data/raw/bbc-text.csv.dvc' didn't change, skipping
+Stage 'validate' didn't change, skipping
+Stage 'prepare' didn't change, skipping
+Stage 'features' didn't change, skipping
+Stage 'train@logreg' didn't change, skipping
+Stage 'train@naive_bayes' is cached - skipping run, checking out outputs
+Updating lock file 'dvc.lock'
+Stage 'train@lstm' didn't change, skipping
+Stage 'evaluate' is cached - skipping run, checking out outputs
+Updating lock file 'dvc.lock'
+Stage 'quality_gate' is cached - skipping run, checking out outputs
+Updating lock file 'dvc.lock'

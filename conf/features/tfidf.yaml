@@ -1,0 +1,5 @@
+ngram_min: 1
+ngram_max: 2
+sublinear_tf: true
+norm: l2
+min_df: 1

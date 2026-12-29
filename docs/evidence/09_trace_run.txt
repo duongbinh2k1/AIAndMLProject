@@ -1,0 +1,9 @@
+$ python src/trace_run.py 41f1b646182d4a79b6b3475979242ac7
+run:   logreg-lemma, accuracy 0.9793
+code:  commit e62172331f058058b858038344652fc0618a5515, uncommitted changes: False
+data:  md5 ebef0b9ab8d41ef44a02487cb5d82418, commit f448332
+
+To rebuild it:
+  git checkout e621723
+  git checkout f448332 -- data/raw/bbc-text.csv.dvc
+  dvc pull data/raw/bbc-text.csv.dvc && dvc repro

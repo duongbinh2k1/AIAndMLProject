@@ -1,0 +1,9 @@
+name: lemma
+normalizer: lemma  # lemma, stem or none
+min_token_len: 2
+remove_stopwords: true
+# Stop words that are kept, same list as the original scripts.
+keep_stopwords: [my, "haven't", "aren't", can, "no", why, through, herself, she, he, himself,
+  you, "you're", myself, not, here, some, do, does, did, will, "don't", "doesn't", "didn't",
+  "won't", should, "should've", "couldn't", "mightn't", "mustn't", "shouldn't", "hadn't",
+  "wasn't", "wouldn't"]

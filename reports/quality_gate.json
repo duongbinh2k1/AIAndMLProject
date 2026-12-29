@@ -1,0 +1,5 @@
+{
+  "best_model": "logreg",
+  "accuracy": 0.9793233082706767,
+  "passed": true
+}

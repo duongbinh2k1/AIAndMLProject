@@ -1,0 +1,9 @@
+# data v1 (experiment data-v1) compared with data v2, same code and parameters
+$ dvc metrics diff 80df231 c689219
+Path                              Metric                80df231      c689219    Change
+reports/metrics.json              logreg.accuracy       0.97307      0.97932    0.00625
+reports/metrics.json              logreg.f1_macro       0.97204      0.97854    0.0065
+reports/metrics.json              lstm.accuracy         0.95512      0.96617    0.01105
+reports/metrics.json              lstm.f1_macro         0.95441      0.96367    0.00926
+reports/metrics.json              naive_bayes.accuracy  0.98384      0.97932    -0.00452
+reports/metrics.json              naive_bayes.f1_macro  0.98334      0.97818    -0.00515

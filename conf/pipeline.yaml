@@ -1,0 +1,8 @@
+# Read by dvc.yaml.
+preprocess: lemma  # lemma, stem or raw
+
+# Models to train, with the extra file or folder each one depends on.
+models:
+  logreg: data/features
+  naive_bayes: data/features
+  lstm: src/lstm_model.py

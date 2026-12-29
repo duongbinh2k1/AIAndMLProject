@@ -1,0 +1,28 @@
+# alpha: 0.01 -> 0.02 in conf/model/naive_bayes.yaml
+$ dvc status
+train@naive_bayes:
+	changed deps:
+		conf/model/naive_bayes.yaml:
+			modified:           alpha
+$ dvc repro
+'data/raw/bbc-text.csv.dvc' didn't change, skipping
+Stage 'validate' didn't change, skipping
+Stage 'prepare' didn't change, skipping
+Stage 'features' didn't change, skipping
+Stage 'train@logreg' didn't change, skipping
+Running stage 'train@naive_bayes':
+> python src/train.py model=naive_bayes preprocess=lemma
+naive_bayes: {'accuracy': 0.9755639097744361, 'f1_macro': 0.9744500550500342}
+Updating lock file 'dvc.lock'
+Stage 'train@lstm' didn't change, skipping
+Running stage 'evaluate':
+> python src/evaluate.py
+             accuracy  f1_macro
+logreg         0.9793    0.9785
+naive_bayes    0.9756    0.9745
+lstm           0.9737    0.9726
+Updating lock file 'dvc.lock'
+Running stage 'quality_gate':
+> python src/quality_gate.py
+quality gate: {'best_model': 'logreg', 'accuracy': 0.9793233082706767, 'passed': True}
+Updating lock file 'dvc.lock'

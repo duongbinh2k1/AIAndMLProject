@@ -1,0 +1,111 @@
+# Stages read their parameters with Hydra. The keys and files they read are listed in params.
+vars:
+  - conf/pipeline.yaml
+
+stages:
+  validate:
+    cmd: python src/validate.py
+    deps:
+      - src/validate.py
+      - src/common.py
+      - data/raw/bbc-text.csv
+    params:
+      - conf/config.yaml:
+          - data
+    outs:
+      - reports/validation.json:
+          cache: false
+
+  prepare:
+    cmd: python src/prepare.py preprocess=${preprocess}
+    deps:
+      - src/prepare.py
+      - src/common.py
+      - src/text_cleaning.py
+      - data/raw/bbc-text.csv
+      - reports/validation.json  # validation first
+      - conf/preprocess/lemma.yaml  # stem and raw inherit from it
+    params:
+      - conf/config.yaml:
+          - seed
+          - data
+          - split
+      - conf/preprocess/${preprocess}.yaml:
+    outs:
+      - data/processed
+
+  features:
+    cmd: python src/features.py
+    deps:
+      - src/features.py
+      - src/common.py
+      - data/processed
+    params:
+      - conf/features/tfidf.yaml:
+    outs:
+      - data/features
+
+  train:
+    foreach: ${models}
+    do:
+      cmd: python src/train.py model=${key} preprocess=${preprocess}
+      deps:
+        - src/train.py
+        - src/common.py
+        - src/metrics.py
+        - src/tracking.py
+        - data/processed
+        - ${item}
+      params:
+        - conf/config.yaml:
+            - seed
+            - data
+        - conf/model/${key}.yaml:
+      outs:
+        - models/${key}
+        - reports/${key}/predictions.csv
+      metrics:
+        - reports/${key}/metrics.json:
+            cache: false
+
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+      - src/evaluate.py
+      - src/common.py
+      - src/metrics.py
+      - data/processed
+      - reports/logreg/metrics.json
+      - reports/logreg/predictions.csv
+      - reports/naive_bayes/metrics.json
+      - reports/naive_bayes/predictions.csv
+      - reports/lstm/metrics.json
+      - reports/lstm/predictions.csv
+    params:
+      - conf/config.yaml:
+          - seed
+          - evaluate
+    outs:
+      - reports/errors.csv
+    metrics:
+      - reports/metrics.json:
+          cache: false
+    plots:
+      - reports/plots/confusion_logreg.png
+      - reports/plots/confusion_naive_bayes.png
+      - reports/plots/confusion_lstm.png
+      - reports/plots/wordclouds
+
+  quality_gate:
+    cmd: python src/quality_gate.py
+    deps:
+      - src/quality_gate.py
+      - src/common.py
+      - reports/metrics.json
+    params:
+      - conf/config.yaml:
+          - quality_gate
+    metrics:
+      - reports/quality_gate.json:
+          cache: false
+
