@@ -4,7 +4,7 @@ vocab_size: 15000
 max_len: 400
 emb_dim: 128
 hidden: 64
-spatial_dropout: 0.5
+spatial_dropout: 0.8
 dropout: 0.5
 dense: 64
 epochs: 25

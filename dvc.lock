@@ -322,23 +322,23 @@ stages:
         max_len: 400
         name: lstm
         patience: 10
-        spatial_dropout: 0.5
+        spatial_dropout: 0.8
         val_size: 0.1
         vocab_size: 15000
     outs:
     - path: models/lstm
       hash: md5
-      md5: 0e2dc7f6c2e3fa66a692d3dfc6690b03.dir
+      md5: 9fd94bf82e9adcf889af92a5702ad823.dir
       size: 24626714
       nfiles: 1
     - path: reports/lstm/metrics.json
       hash: md5
-      md5: 7430981365bdb498a8072dae2013872a
+      md5: d471bf0fc6c47bb0bb8e5d6994461630
       size: 71
     - path: reports/lstm/predictions.csv
       hash: md5
-      md5: 39d329fe84689788cc41cbe78e19c12d
-      size: 822146
+      md5: 3709578302edeec066abbb2f1cde1c29
+      size: 822143
   evaluate:
     cmd: python src/evaluate.py
     deps:
@@ -357,12 +357,12 @@ stages:
       size: 822159
     - path: reports/lstm/metrics.json
       hash: md5
-      md5: 7430981365bdb498a8072dae2013872a
+      md5: d471bf0fc6c47bb0bb8e5d6994461630
       size: 71
     - path: reports/lstm/predictions.csv
       hash: md5
-      md5: 39d329fe84689788cc41cbe78e19c12d
-      size: 822146
+      md5: 3709578302edeec066abbb2f1cde1c29
+      size: 822143
     - path: reports/naive_bayes/metrics.json
       hash: md5
       md5: 6eca0cab13a43dd6db7e3af2c6d0d911
@@ -394,11 +394,11 @@ stages:
     outs:
     - path: reports/errors.csv
       hash: md5
-      md5: 3d73617fee1d327a91205326ff1e5171
-      size: 63732
+      md5: deace2cb43e217c00e9dc1688cac4833
+      size: 59084
     - path: reports/metrics.json
       hash: md5
-      md5: ed8b4c0c5d4c38a0ce004e6a8f2f1c4f
+      md5: 30703361251e3594137088550d4b95a5
       size: 276
     - path: reports/plots/confusion_logreg.png
       hash: md5
@@ -406,8 +406,8 @@ stages:
       size: 31107
     - path: reports/plots/confusion_lstm.png
       hash: md5
-      md5: 4b9459ead7edf97d126c1ae2480e59f2
-      size: 30763
+      md5: f458752e9f838c1d036a64f4332a21d1
+      size: 31157
     - path: reports/plots/confusion_naive_bayes.png
       hash: md5
       md5: a000d270c4c12b684d0884ce240f199f
@@ -422,7 +422,7 @@ stages:
     deps:
     - path: reports/metrics.json
       hash: md5
-      md5: ed8b4c0c5d4c38a0ce004e6a8f2f1c4f
+      md5: 30703361251e3594137088550d4b95a5
       size: 276
     - path: src/common.py
       hash: md5
