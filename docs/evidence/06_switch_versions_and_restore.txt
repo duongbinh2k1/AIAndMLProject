@@ -1,14 +1,14 @@
-# to data v1
-$ git checkout data-v1 && dvc pull data/raw/bbc-text.csv.dvc
-1 file fetched and 1 file modified
+# to data v1, both versions are in the local cache
+$ git checkout data-v1 && dvc checkout data/raw/bbc-text.csv.dvc
+M       data/raw/bbc-text.csv
 md5 f9fbdf2d83a17f0e09ddc33c56816ed1, 2225 rows
 
 # back to data v2
-$ git checkout feat/mlops-chain && dvc pull
-1 file modified
+$ git checkout data-v2 && dvc checkout data/raw/bbc-text.csv.dvc
+M       data/raw/bbc-text.csv
 md5 ebef0b9ab8d41ef44a02487cb5d82418, 2126 rows
 
-# delete the data, the models and the cache, then restore them from the remote
+# on main: delete the data, the models and the cache, then restore them from the remote
 $ rm -rf data/raw/bbc-text.csv data/processed data/features models .dvc/cache
 $ dvc pull
 27 files fetched and 9 files added

@@ -1,0 +1,11 @@
+# data v1, split and parameters of legacy/Main_ML.py
+$ git checkout data-v1 -- data/raw/bbc-text.csv.dvc && dvc pull data/raw/bbc-text.csv.dvc
+$ dvc exp run -S conf/config.yaml:split.stratify=false -S conf/model/logreg.yaml:C=2 -S conf/model/naive_bayes.yaml:alpha=1 train@logreg train@naive_bayes
+prepare: 1668 train rows, 557 test rows
+logreg: {'accuracy': 0.9658886894075404, 'f1_macro': 0.9660854596384008}
+naive_bayes: {'accuracy': 0.9533213644524237, 'f1_macro': 0.9514810371798109}
+
+# same data and split, parameters of this project
+$ dvc exp run -S conf/config.yaml:split.stratify=false -S conf/model/logreg.yaml:C=8 -S conf/model/naive_bayes.yaml:alpha=0.01 train@logreg train@naive_bayes
+logreg: {'accuracy': 0.9658886894075404, 'f1_macro': 0.9663319756748511}
+naive_bayes: {'accuracy': 0.9730700179533214, 'f1_macro': 0.9724356251148286}
