@@ -1,4 +1,4 @@
-$ dvc repro   # nothing changed
+$ dvc repro
 'data/raw/bbc-text.csv.dvc' didn't change, skipping
 Stage 'validate' didn't change, skipping
 Stage 'prepare' didn't change, skipping

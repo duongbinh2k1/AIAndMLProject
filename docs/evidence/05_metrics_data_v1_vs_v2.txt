@@ -1,9 +1,9 @@
-$ dvc metrics diff 48ca8db HEAD --md   # experiment data-v1 (2,225 rows) vs HEAD (data v2, 2,126 rows)
-| Path                             | Metric               | 48ca8db     | HEAD    | Change   |
-|----------------------------------|----------------------|-------------|---------|----------|
-| reports/metrics.json             | logreg.accuracy      | 0.9731      | 0.9793  | 0.0062   |
-| reports/metrics.json             | logreg.f1_macro      | 0.972       | 0.9785  | 0.0065   |
-| reports/metrics.json             | lstm.accuracy        | 0.9372      | 0.9568  | 0.0196   |
-| reports/metrics.json             | lstm.f1_macro        | 0.936       | 0.9546  | 0.0186   |
-| reports/metrics.json             | naive_bayes.accuracy | 0.9838      | 0.9793  | -0.0045  |
-| reports/metrics.json             | naive_bayes.f1_macro | 0.9833      | 0.9782  | -0.0051  |
+# data v1 (experiment data-v1) compared with data v2, same code and parameters
+$ dvc metrics diff 80df231 c689219
+Path                              Metric                80df231      c689219    Change
+reports/metrics.json              logreg.accuracy       0.97307      0.97932    0.00625
+reports/metrics.json              logreg.f1_macro       0.97204      0.97854    0.0065
+reports/metrics.json              lstm.accuracy         0.95512      0.96617    0.01105
+reports/metrics.json              lstm.f1_macro         0.95441      0.96367    0.00926
+reports/metrics.json              naive_bayes.accuracy  0.98384      0.97932    -0.00452
+reports/metrics.json              naive_bayes.f1_macro  0.98334      0.97818    -0.00515
