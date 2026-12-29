@@ -9,8 +9,8 @@ DistilBERT. Tools: Git, Hydra, DVC, MLflow and Pandera.
 1. Clone the repository and install the environment
 
 ```bash
-git clone https://github.com/duongbinh2k1/AIAndMLProject.git
-cd AIAndMLProject
+git clone https://github.com/duongbinh2k1/MLOpsProject.git
+cd MLOpsProject
 conda create -n mlops python=3.11 -y
 conda activate mlops
 pip install -r requirements.txt
