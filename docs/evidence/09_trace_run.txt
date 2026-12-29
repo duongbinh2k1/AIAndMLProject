@@ -1,12 +1,9 @@
-$ python src/trace_run.py --best logreg
-run      9eedc85ee12a416f82c5f7ebe78ac1ab (logreg-lemma), accuracy 0.9812
-code     git commit 671fa21cf7d7424182d029250a4e19b560138979
-data     md5 ebef0b9ab8d41ef44a02487cb5d82418, recorded in:
-           f448332 chore: switch to deduplicated data v2
-config   logged with the run: artifact hydra/config.yaml, and the run's params
+$ python src/trace_run.py 41f1b646182d4a79b6b3475979242ac7
+run:   logreg-lemma, accuracy 0.9793
+code:  commit e62172331f058058b858038344652fc0618a5515, uncommitted changes: False
+data:  md5 ebef0b9ab8d41ef44a02487cb5d82418, commit f448332
 
 To rebuild it:
-  git checkout 671fa21
+  git checkout e621723
   git checkout f448332 -- data/raw/bbc-text.csv.dvc
-  dvc pull && dvc repro
-  (it was the experiment tfidf-unigram: apply its params from the run first)
+  dvc pull data/raw/bbc-text.csv.dvc && dvc repro

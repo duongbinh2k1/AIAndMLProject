@@ -77,8 +77,8 @@ To change the preprocessing of the pipeline, edit `preprocess` in `conf/pipeline
 | `data-v2` | 2,126 | duplicated texts removed    |
 
 ```bash
-git checkout data-v1 && dvc checkout data/raw/bbc-text.csv.dvc
-git checkout main && dvc checkout
+git checkout data-v1 && dvc pull data/raw/bbc-text.csv.dvc
+git checkout main && dvc pull
 ```
 
 ## BERT

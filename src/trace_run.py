@@ -32,7 +32,7 @@ def main():
     print("\nTo rebuild it:")
     print(f"  git checkout {tags['git_sha'][:7]}")
     print(f"  git checkout {data_commit} -- {pointer}")
-    print("  dvc pull && dvc repro")
+    print(f"  dvc pull {pointer} && dvc repro")
 
 
 if __name__ == "__main__":

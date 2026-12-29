@@ -1,24 +1,17 @@
-## Go back to data v1
-$ git checkout data-v1 && dvc checkout data/raw/bbc-text.csv.dvc
-md5 f9fbdf2d83a17f0e09ddc33c56816ed1  2225 rows
+# to data v1
+$ git checkout data-v1 && dvc pull data/raw/bbc-text.csv.dvc
+1 file fetched and 1 file modified
+md5 f9fbdf2d83a17f0e09ddc33c56816ed1, 2225 rows
 
-## Return to data v2
-$ git checkout feat/mlops-chain && dvc checkout
-md5 ebef0b9ab8d41ef44a02487cb5d82418  2126 rows
+# back to data v2
+$ git checkout feat/mlops-chain && dvc pull
+1 file modified
+md5 ebef0b9ab8d41ef44a02487cb5d82418, 2126 rows
 
-## Delete every local copy, restore from the remote
+# delete the data, the models and the cache, then restore them from the remote
 $ rm -rf data/raw/bbc-text.csv data/processed data/features models .dvc/cache
-$ dvc status
-validate:
-	changed deps:
-		deleted:            data/raw/bbc-text.csv
-prepare:
-	changed deps:
-		deleted:            data/raw/bbc-text.csv
-...
 $ dvc pull
-A       data/raw/bbc-text.csv
-31 files fetched and 11 files added
-md5 ebef0b9ab8d41ef44a02487cb5d82418  2126 rows
+27 files fetched and 9 files added
+md5 ebef0b9ab8d41ef44a02487cb5d82418, 2126 rows
 $ dvc status
 Data and pipelines are up to date.
