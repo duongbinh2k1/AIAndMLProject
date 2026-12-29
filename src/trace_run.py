@@ -16,13 +16,11 @@ from hydra import compose, initialize
 
 from tracking import setup_mlflow
 
-POINTER = "data/raw/bbc-text.csv.dvc"
 
-
-def commits_with_data(md5: str) -> list[str]:
+def commits_with_data(pointer_path: str, md5: str) -> list[str]:
     """Git commits in which the .dvc file of the raw data records this md5."""
     log = subprocess.run(
-        ["git", "log", "--all", "--format=%h %s", "--", POINTER],
+        ["git", "log", "--all", "--format=%h %s", "--", pointer_path],
         capture_output=True,
         text=True,
         check=True,
@@ -30,7 +28,7 @@ def commits_with_data(md5: str) -> list[str]:
     found = []
     for line in log:
         pointer = subprocess.run(
-            ["git", "show", f"{line.split()[0]}:{POINTER}"], capture_output=True, text=True
+            ["git", "show", f"{line.split()[0]}:{pointer_path}"], capture_output=True, text=True
         ).stdout
         if pointer and yaml.safe_load(pointer)["outs"][0]["md5"] == md5:
             found.append(line)
@@ -44,7 +42,8 @@ def main() -> None:
     args = parser.parse_args()
 
     with initialize(version_base="1.3", config_path="../conf"):
-        setup_mlflow(compose("config"))
+        cfg = compose("config")
+    setup_mlflow(cfg)
     if args.best:
         run = mlflow.search_runs(
             filter_string=f"tags.model = '{args.best}'",
@@ -55,13 +54,15 @@ def main() -> None:
     else:
         run = mlflow.get_run(args.run_id)
     tags = run.data.tags
-    data_commits = commits_with_data(tags["data_hash"])
+    pointer_path = f"{cfg.data.raw}.dvc"
+    data_commits = commits_with_data(pointer_path, tags["data_hash"])
 
     print(
         f"run      {run.info.run_id} ({run.info.run_name}), "
         f"accuracy {run.data.metrics['accuracy']:.4f}"
     )
-    print(f"code     git commit {tags['git_sha']}")
+    dirty = tags.get("git_dirty", "unknown")
+    print(f"code     git commit {tags['git_sha']} (uncommitted changes: {dirty})")
     print(f"data     md5 {tags['data_hash']}, recorded in:")
     for line in data_commits:
         print(f"           {line}")
@@ -69,7 +70,7 @@ def main() -> None:
     print("\nTo rebuild it:")
     print(f"  git checkout {tags['git_sha'][:7]}")
     if data_commits:
-        print(f"  git checkout {data_commits[0].split()[0]} -- {POINTER}")
+        print(f"  git checkout {data_commits[0].split()[0]} -- {pointer_path}")
     print("  dvc pull && dvc repro")
     if "dvc_exp" in tags:
         print(f"  (it was the experiment {tags['dvc_exp']}: apply its params from the run first)")

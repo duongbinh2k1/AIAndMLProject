@@ -18,6 +18,15 @@ def git_sha() -> str:
     return out.stdout.strip() or "unknown"
 
 
+def git_dirty(data_path: str) -> bool:
+    """True if the code, the configuration or the data pointer differ from the commit."""
+    paths = ["src", "conf", "dvc.yaml", f"{data_path}.dvc"]
+    out = subprocess.run(
+        ["git", "status", "--porcelain", "--", *paths], capture_output=True, text=True
+    )
+    return bool(out.stdout.strip())
+
+
 def data_hash(path: str) -> str:
     """md5 that DVC records for the data in `<path>.dvc`: it identifies the data version.
     Without a .dvc file (e.g. the test sample), the md5 of the file itself."""
@@ -31,6 +40,8 @@ def run_tags(cfg) -> dict[str, str]:
     """Tags that tie an MLflow run to the exact code and data."""
     tags = {
         "git_sha": git_sha(),
+        # True in `dvc exp run -S`: the changed values are in the params of the run.
+        "git_dirty": str(git_dirty(cfg.data.raw)),
         "data_hash": data_hash(cfg.data.raw),
         "model": cfg.model.name,
         "preprocess": cfg.preprocess.name,

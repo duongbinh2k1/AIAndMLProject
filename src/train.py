@@ -17,6 +17,7 @@ import mlflow
 import numpy as np
 import scipy.sparse as sp
 from hydra.core.hydra_config import HydraConfig
+from mlflow.models import infer_signature
 from omegaconf import DictConfig, OmegaConf
 from sklearn.linear_model import LogisticRegression
 from sklearn.naive_bayes import MultinomialNB
@@ -44,8 +45,12 @@ def train_tfidf(cfg: DictConfig, train, test) -> np.ndarray:
     out.mkdir(parents=True, exist_ok=True)
     joblib.dump(model, out / "model.joblib")
     # skops (MLflow's sklearn format) must be told which extra types it may load.
+    texts = test[TEXT].head(3).to_numpy()
     mlflow.sklearn.log_model(
-        model, name="model", skops_trusted_types=["numpy.dtype", "builtins.dict"]
+        model,
+        name="model",
+        signature=infer_signature(texts, model.predict(texts)),
+        skops_trusted_types=["numpy.dtype", "builtins.dict"],
     )
     return y_pred
 
