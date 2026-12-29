@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Run all the experiments of the report (about 35 minutes on a CPU).
+# They start from the configuration of commit c689219: git checkout c689219 first.
 set -euo pipefail
 
 reset() {

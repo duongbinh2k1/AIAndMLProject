@@ -4,6 +4,7 @@ python src/train.py model=logreg model.C=2
 python src/train.py --multirun model=logreg model.C=0.5,2,8
 """
 
+import sys
 import tempfile
 from pathlib import Path
 
@@ -111,6 +112,14 @@ def log_results(cfg, train, test, y_pred) -> dict[str, float]:
     return metrics
 
 
+def check_overrides(cfg, overrides: list[str]) -> None:
+    """The data is already prepared, so only the model can be changed here."""
+    allowed = ("model", "mlflow", "preprocess=")
+    wrong = [o for o in overrides if not o.startswith(allowed)]
+    if wrong or cfg.preprocess.name != OmegaConf.load("conf/pipeline.yaml").preprocess:
+        sys.exit("Change the data, features or preprocessing in conf/, then run: dvc repro")
+
+
 def run(cfg) -> dict[str, float]:
     train, test = load_split(cfg)
     out = Path(cfg.paths.models_dir) / cfg.model.name
@@ -131,6 +140,7 @@ def run(cfg) -> dict[str, float]:
 
 @hydra.main(version_base="1.3", config_path="../conf", config_name="config")
 def main(cfg):
+    check_overrides(cfg, HydraConfig.get().overrides.task)
     run(cfg)
 
 

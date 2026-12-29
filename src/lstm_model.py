@@ -1,4 +1,4 @@
-"""Bidirectional LSTM in Keras, same layers as Main_DL.py."""
+"""Bidirectional LSTM in Keras, based on Main_DL.py (smaller, no recurrent dropout)."""
 
 import keras
 from keras import layers

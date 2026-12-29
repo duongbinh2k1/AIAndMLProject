@@ -17,6 +17,30 @@ def commits_with_data(pointer: str, md5: str) -> list[str]:
     ]
 
 
+def changed_params(run) -> list[str]:
+    """DVC options for the parameters of the run that are different in its commit."""
+    files = {
+        "model": f"conf/model/{run.data.tags['model']}.yaml",
+        "features": "conf/features/tfidf.yaml",
+    }
+    options = []
+    for group, file in files.items():
+        committed = yaml.safe_load(git("show", f"{run.data.tags['git_sha']}:{file}"))
+        for key, old in committed.items():
+            new = run.data.params[f"{group}.{key}"]
+            if new != str(old):
+                options.append(f"-S {file}:{key}={new}")
+    return options
+
+
+def rebuild_command(run) -> str:
+    model, preprocess = run.data.tags["model"], run.data.tags["preprocess"]
+    if model == "bert":
+        return "python src/train_bert.py model=bert"
+    options = [f"-S conf/pipeline.yaml:preprocess={preprocess}", *changed_params(run)]
+    return f"dvc exp run {' '.join(options)} train@{model}"
+
+
 def main():
     with initialize(version_base="1.3", config_path="../conf"):
         cfg = compose("config")
@@ -32,7 +56,8 @@ def main():
     print("\nTo rebuild it:")
     print(f"  git checkout {tags['git_sha'][:7]}")
     print(f"  git checkout {data_commit} -- {pointer}")
-    print(f"  dvc pull {pointer} && dvc repro")
+    print(f"  dvc pull {pointer}")
+    print(f"  {rebuild_command(run)}")
 
 
 if __name__ == "__main__":

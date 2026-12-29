@@ -53,8 +53,8 @@ stages:
       size: 713
     - path: src/prepare.py
       hash: md5
-      md5: a0fe8e89b2d8e7346eda4b0cd7c50e08
-      size: 960
+      md5: 99c063a9b4864e4fbad0e6d1e964b900
+      size: 1016
     - path: src/text_cleaning.py
       hash: md5
       md5: 709a82569844863f3b7b6c61ff2bfb3e
@@ -74,6 +74,7 @@ stages:
         seed: 42
         split:
           test_size: 0.25
+          stratify: true
       conf/preprocess/lemma.yaml:
         keep_stopwords:
         - my
@@ -172,12 +173,12 @@ stages:
       size: 1221
     - path: src/tracking.py
       hash: md5
-      md5: 53bd97d2c7ee975ed854ae5b3a538aa0
-      size: 1797
+      md5: f8776f4928d35f6d203276d3c2bfaa83
+      size: 1852
     - path: src/train.py
       hash: md5
-      md5: 4d52cd4fde7cce6b8cec7d46b910ee0a
-      size: 4936
+      md5: f48a74e8f943d191f9dee5d464477551
+      size: 5437
     params:
       conf/config.yaml:
         data:
@@ -232,12 +233,12 @@ stages:
       size: 1221
     - path: src/tracking.py
       hash: md5
-      md5: 53bd97d2c7ee975ed854ae5b3a538aa0
-      size: 1797
+      md5: f8776f4928d35f6d203276d3c2bfaa83
+      size: 1852
     - path: src/train.py
       hash: md5
-      md5: 4d52cd4fde7cce6b8cec7d46b910ee0a
-      size: 4936
+      md5: f48a74e8f943d191f9dee5d464477551
+      size: 5437
     params:
       conf/config.yaml:
         data:
@@ -282,20 +283,20 @@ stages:
       size: 713
     - path: src/lstm_model.py
       hash: md5
-      md5: a7fc3834feab18f87606a65ecd5b57d0
-      size: 1073
+      md5: 1f37c9d8e312dbf27e147c8334a7e280
+      size: 1099
     - path: src/metrics.py
       hash: md5
       md5: bf9242e85d982a8344c1a86f9ff973ed
       size: 1221
     - path: src/tracking.py
       hash: md5
-      md5: 53bd97d2c7ee975ed854ae5b3a538aa0
-      size: 1797
+      md5: f8776f4928d35f6d203276d3c2bfaa83
+      size: 1852
     - path: src/train.py
       hash: md5
-      md5: 4d52cd4fde7cce6b8cec7d46b910ee0a
-      size: 4936
+      md5: f48a74e8f943d191f9dee5d464477551
+      size: 5437
     params:
       conf/config.yaml:
         data:
@@ -328,7 +329,7 @@ stages:
     outs:
     - path: models/lstm
       hash: md5
-      md5: 9fd94bf82e9adcf889af92a5702ad823.dir
+      md5: b11dfcbeb3c93d069f014fa434169aef.dir
       size: 24626714
       nfiles: 1
     - path: reports/lstm/metrics.json
@@ -435,7 +436,7 @@ stages:
     params:
       conf/config.yaml:
         quality_gate:
-          min_accuracy: 0.95
+          min_accuracy: 0.9658
     outs:
     - path: reports/quality_gate.json
       hash: md5

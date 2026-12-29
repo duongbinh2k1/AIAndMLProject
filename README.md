@@ -37,7 +37,8 @@ dvc repro
 ```
 
 After `dvc pull` everything is up to date, so `dvc repro` skips all the stages.
-`dvc repro --force` trains the models again (about 6 minutes on a CPU).
+`dvc repro --force` trains the models again (about 5 minutes on a CPU). It needs the network the first
+time, to download the NLTK stop words and WordNet.
 
 ## Files
 
@@ -67,7 +68,12 @@ python src/trace_run.py <run_id>                               # from a run to i
 pytest
 ```
 
-To change the preprocessing of the pipeline, edit `preprocess` in `conf/pipeline.yaml`.
+`src/train.py` uses the data that is already prepared, so only the model can be changed on its command
+line. For the preprocessing, edit `preprocess` in `conf/pipeline.yaml` and run `dvc repro`. A direct run
+replaces the model in `models/`: `dvc repro` puts the committed one back.
+
+The experiments of the report were run from commit `c689219` with `scripts/run_experiments.sh`. DVC keeps
+experiments on the machine where they ran, so their table is in `docs/evidence/08_experiments.txt`.
 
 ## Data versions
 
@@ -81,6 +87,9 @@ git checkout data-v1 && dvc pull data/raw/bbc-text.csv.dvc
 git checkout main && dvc pull
 ```
 
+The zipped remote contains both versions of the raw data and the results of `main` and `data-v2`. The
+models of older commits are not in it, `dvc repro` trains them again.
+
 ## BERT
 
 ```bash
@@ -90,7 +99,7 @@ python src/train_bert.py model=bert
 
 BERT is trained once, outside the pipeline, and its run is recorded in MLflow. As a stage it
 would make `dvc repro` more than twice as long and need a download from Hugging Face. The model
-(255 MB) is not in the DVC remote.
+(255 MB) is saved in `models/bert` and in MLflow, but it is not in the DVC remote.
 
 ## Results
 

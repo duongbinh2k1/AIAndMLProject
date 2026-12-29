@@ -6,4 +6,16 @@ data:  md5 ebef0b9ab8d41ef44a02487cb5d82418, commit f448332
 To rebuild it:
   git checkout e621723
   git checkout f448332 -- data/raw/bbc-text.csv.dvc
-  dvc pull data/raw/bbc-text.csv.dvc && dvc repro
+  dvc pull data/raw/bbc-text.csv.dvc
+  dvc exp run -S conf/pipeline.yaml:preprocess=lemma train@logreg
+
+$ python src/trace_run.py 4dfbe2def17b44168264598227252e6d
+run:   logreg-lemma, accuracy 0.9662
+code:  commit e62172331f058058b858038344652fc0618a5515, uncommitted changes: False
+data:  md5 ebef0b9ab8d41ef44a02487cb5d82418, commit f448332
+
+To rebuild it:
+  git checkout e621723
+  git checkout f448332 -- data/raw/bbc-text.csv.dvc
+  dvc pull data/raw/bbc-text.csv.dvc
+  dvc exp run -S conf/pipeline.yaml:preprocess=lemma -S conf/model/logreg.yaml:C=0.5 train@logreg

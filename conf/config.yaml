@@ -14,6 +14,7 @@ data:
 
 split:
   test_size: 0.25
+  stratify: true
 
 paths:
   processed_dir: data/processed
@@ -32,4 +33,4 @@ evaluate:
   models: [logreg, naive_bayes, lstm]
 
 quality_gate:
-  min_accuracy: 0.95  # lowest reference score (Naive Bayes, 94.97%)
+  min_accuracy: 0.9658  # reference score of Logistic Regression
