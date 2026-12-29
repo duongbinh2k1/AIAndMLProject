@@ -23,7 +23,9 @@ mkdir -p .mlflow
 mlflow server --host 127.0.0.1 --port 5001 --backend-store-uri sqlite:///.mlflow/mlflow.db --artifacts-destination .mlflow/artifacts
 ```
 
-3. Restore the data. Unzip the DVC remote folder, then give its path:
+3. Restore the data. Download the DVC remote folder
+([bbc-dvc-storage.zip](https://drive.google.com/file/d/1L5fABhLHd-h6m0mblXsNgDjcoCvqfm_x/view), 81 MB),
+unzip it, then give its path:
 
 ```bash
 dvc remote add --local -d storage /path/to/bbc-dvc-storage
